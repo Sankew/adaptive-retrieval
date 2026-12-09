@@ -293,6 +293,8 @@ class LLM:
             text = content
         else:
             raise LLMError(f"{request['model']} returned non-string message content", *tokens)
+        if not text.strip():  # a refusal or empty reply is unusable; raising keeps it out of the cache so a rerun retries
+            raise LLMError(f"{request['model']} returned an empty response", *tokens)
         model_name = data.get("model")
         return {"text": text, "model": model_name if isinstance(model_name, str) and model_name else request["model"],
                 "input_tokens": tokens[0], "output_tokens": tokens[1]}
