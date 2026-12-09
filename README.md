@@ -6,7 +6,7 @@ Some questions can be answered without documents. Others need one passage or evi
 
 The experiment uses documents from a fictional company, Brackwater Robotics. This reduces the chance that company facts already appear in a model's training data, while leaving the model free to answer general-knowledge questions without retrieval.
 
-**Status:** data validation and automated tests pass CI, including database tests with deterministic substitutes. Retrieval has been measured with the real embedding and reranking models (see [Retrieval results](#retrieval-results)). Labelling, training and the route comparison need a generation model and have not been run, so there are no accuracy or cost results yet.
+**Status:** data validation and automated tests pass CI, including database tests with deterministic substitutes. Full retrieval, labelling, training and routing evaluations were run on 2026-12-09 with open models on Google Colab (see [Results](#results)). All judged numbers are **judge unvalidated** until manual review of `results/spotcheck.csv` is completed.
 
 ## Retrieval routes
 
@@ -121,18 +121,59 @@ Refused or truncated answers count as wrong, with their generation tokens includ
 
 `label --fake` replaces embeddings and reranking with deterministic substitutes, but **still makes real generation and judging calls**. It writes separate `labels_fake.jsonl` and `env_fake.json` files. Use `evaluate --fake` for those labels. This option is not an API-free smoke test.
 
-### Retrieval results
+### Results
 
-Measured on 2026-10-13 with `BAAI/bge-small-en-v1.5` and the `cross-encoder/ms-marco-MiniLM-L-6-v2` reranker; no generation model was called (`uv run --locked --group models python router.py retrieval`, output in `results/retrieval.json`). The table counts how often a route's chunks include every source document of a question. It says nothing about whether the answer would be right, and it leaves out the 31 follow-ups, which need the model's rewrite, and the 80 questions with no source.
+Measured on 2026-12-09 on Google Colab (NVIDIA A100-SXM4-40GB, vLLM 0.35.0 in its own venv, Postgres 16 + pgvector 0.6.0, code at commit `96aef62`) with `BAAI/bge-small-en-v1.5` embeddings, `cross-encoder/ms-marco-MiniLM-L-6-v2` reranking, `Qwen/Qwen3-4B-Instruct-2507-FP8` (revision `8591804019c8b22094c3b5b4454e0edc05dffc98`) as generator, and `openai/gpt-oss-20b` (revision `6cee5e81ee83917806bbde320786a8fb61efebee`) as judge. The judge is a larger model from a different family served by vLLM; the code's `effort` setting is not sent to vLLM, so `gpt-oss` ran at its default reasoning level. Reproduce with `colab/run.sh` (see [`colab/README.md`](colab/README.md)). Raw outputs: `results/routing.json`, `results/retrieval.json`, `results/labels.jsonl`, `results/misroutes.csv` and `results/env.json`.
+
+**All judged numbers below are judge unvalidated:** the owner has not yet hand-labelled `results/spotcheck.csv`. Timings and GPU-seconds are wall-clock on that A100 with both vLLM servers sharing the GPU and are not comparable with API latencies.
+
+#### Routing (`results/routing.json`, **judge unvalidated**)
+
+Labelling skipped `error_rows_skipped = 1` (train unanswerable question `p3-414`, invalid JSON from the judge), leaving 317 train questions (222 `light`, 33 `deep`, 62 `none`) and 110 held-out test questions in 39 groups (76 `light`, 14 `deep`, 20 `none`). No route answered correctly on **13 train** and **7 test** questions (`all_routes_failed`; of the 33 train `deep` labels, 20 were genuine `deep` and 13 were `all_failed`). Five-fold `GroupKFold` CV on train selected confidence threshold `0.0` (always-deep CV accuracy 0.814; threshold `0.0` CV accuracy 0.811, within the 0.01 tolerance at lowest cost).
+
+All test questions (`n=110`, 39 groups; **judge unvalidated**):
+
+| System | Judged accuracy (95% CI) | Tokens / 1k | GPU-s / 1k | e2e p50 / p95 (s) | Routes (`none` / `light` / `deep`) |
+|---|---:|---:|---:|---:|---:|
+| Never retrieve | 20/110, 0.182 (0.105–0.315) | 93,690.9 | 102.09 | 0.079 / 0.232 | 110 / 0 / 0 |
+| Always light | 84/110, 0.764 (0.643–0.848) | 413,781.8 | 203.71 | 0.192 / 0.414 | 0 / 110 / 0 |
+| Always deep | 91/110, 0.827 (0.712–0.902) | 965,981.8 | 279.95 | 0.268 / 0.658 | 0 / 0 / 110 |
+| Router | 86/110, 0.782 (0.714–0.853) | 388,663.6 | 217.95 | 0.192 / 0.526 | 29 / 71 / 10 |
+| Oracle | 103/110, 0.936 (0.880–0.986) | 436,945.5 | 254.26 | 0.221 / 0.586 | 20 / 76 / 14 |
+
+Ranges are 95% group-bootstrap intervals. Paired differences (`router_minus_baseline`, `n=110`; **judge unvalidated**):
+- `router - never retrieve`: +0.600 (95% CI 0.468 to 0.690)
+- `router - always light`: +0.018 (95% CI -0.075 to 0.152)
+- `router - always deep`: -0.045 (95% CI -0.137 to 0.085)
+
+The router is **not** significantly better than `always light` or `always deep` (both 95% CIs cross zero), though it uses fewer tokens per 1k than `always deep` (388,663.6 vs 965,981.8). The oracle reaches 103/110 (0.936, 0.880–0.986) at 436,945.5 tokens/1k and 254.26 GPU-s/1k, showing large headroom if routing were more accurate.
+
+Company questions only (`n=96`; **judge unvalidated**):
+
+| System | Judged accuracy (95% CI) | Tokens / 1k | GPU-s / 1k | Routes (`none` / `light` / `deep`) |
+|---|---:|---:|---:|---:|
+| Never retrieve | 6/96, 0.062 (0.020–0.128) | 91,770.8 | 88.04 | 96 / 0 / 0 |
+| Always light | 82/96, 0.854 (0.764–0.923) | 415,989.6 | 216.99 | 0 / 96 / 0 |
+| Always deep | 89/96, 0.927 (0.859–0.979) | 971,062.5 | 299.97 | 0 / 0 / 96 |
+| Router | 73/96, 0.760 (0.685–0.835) | 421,020.8 | 220.69 | 16 / 71 / 9 |
+| Oracle | 89/96, 0.927 (0.859–0.979) | 485,083.3 | 262.41 | 6 / 76 / 14 |
+
+On company questions alone, the router underperforms both retrieval baselines (`router - always light`: -0.094, 95% CI -0.158 to -0.019; `router - always deep`: -0.167, 95% CI -0.226 to -0.100), largely because it sent 16 company questions to `none`.
+
+**Route-label accuracy** (`n=103` test questions, excluding the 7 `all_routes_failed` test questions; **judge unvalidated**): overall 0.757 (95% CI 0.680–0.835), only slightly above the majority-class (`light`) baseline of 0.738 (95% CI 0.592–0.824); `light` vs `deep` 0.747 (95% CI 0.655–0.831). By question type: `general` 0.929, `multi` 0.800, `single` 0.746, `followup` 0.625, `unanswerable` 0.500.
+
+#### Retrieval (`results/retrieval.json`, no LLM judge)
+
+Measured in the same run with `BAAI/bge-small-en-v1.5` and `cross-encoder/ms-marco-MiniLM-L-6-v2` (`n=317` sourced non-followup questions; excludes the 31 follow-ups and 80 questions with no source). The table counts how often a route's chunks include every source document of a question.
 
 | Questions | Light (top 3) | Deep (top 30, reranked to 10) | Top 30 before reranking |
 |---|---|---|---|
-| Single-source (269) | 96.7% (94.2–98.8) | 98.5% (96.9–99.6) | 99.6% |
-| Multi-source (48) | **47.9%** (31.8–63.6) | **83.3%** (65.9–95.9) | 91.7% |
+| Single-source (`n=269`) | 0.967 (0.944–0.988) | 0.985 (0.969–0.997) | 0.996 (0.988–1.000) |
+| Multi-source (`n=48`) | **0.479** (0.326–0.630) | **0.833** (0.650–0.959) | 0.917 (0.787–1.000) |
 
 Ranges are 95% intervals from resampling whole question groups.
 
-On multi-source questions light retrieval missed at least one source more than half the time, and deep retrieval recovered 17 of those. On single-source questions the two are close: deep found 6 sources light missed, and reranking pushed out 1 that light had.
+On multi-source questions light retrieval missed at least one source more than half the time, and deep retrieval recovered 17 of those (`deep_only = 17`, `light_only = 0`). On single-source questions the two are close: deep found 6 sources light missed (`deep_only = 6`), and reranking pushed out 1 that light had (`light_only = 1`).
 
 ## Tests without model calls
 

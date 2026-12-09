@@ -1,0 +1,991 @@
+Resolved 95 packages in 1ms
+Checked 91 packages in 1ms
+Detected GPU: NVIDIA A100-SXM4-40GB
+Waiting for vLLM (Qwen/Qwen3-4B-Instruct-2507-FP8) on port 8000 (pid 17926)...
+vLLM ready on port 8000 serving Qwen/Qwen3-4B-Instruct-2507-FP8
+Waiting for vLLM (openai/gpt-oss-20b) on port 8001 (pid 18389)...
+vLLM ready on port 8001 serving openai/gpt-oss-20b
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 6644.80it/s]
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 5363.56it/s]
+{
+  "meta": {
+    "generator_model": "Qwen/Qwen3-4B-Instruct-2507-FP8",
+    "judge_model": "openai/gpt-oss-20b",
+    "backend": {
+      "generator": {
+        "type": "openai-compatible",
+        "host": "127.0.0.1:8000"
+      },
+      "judge": {
+        "type": "openai-compatible",
+        "host": "127.0.0.1:8001"
+      }
+    },
+    "embedder": "BAAI/bge-small-en-v1.5",
+    "corpus_fingerprint": "9d37bcfb741b1c3678e3aa8a63c9a2aefb2e855b8253bca7d766fb17a4d5986c",
+    "k": {
+      "light": 3,
+      "deep_candidates": 30,
+      "deep": 10
+    },
+    "git_commit": "96aef62ebdfec665883bbfc124cce3f205a973dc",
+    "gpu_name": "NVIDIA A100-SXM4-40GB"
+  },
+  "models": {
+    "embedder": "BAAI/bge-small-en-v1.5",
+    "fake": false
+  },
+  "questions": 317,
+  "multi": {
+    "n": 48,
+    "light": {
+      "found": 0.479,
+      "ci95": [
+        0.326,
+        0.63
+      ]
+    },
+    "deep": {
+      "found": 0.833,
+      "ci95": [
+        0.65,
+        0.959
+      ]
+    },
+    "candidates": {
+      "found": 0.917,
+      "ci95": [
+        0.787,
+        1.0
+      ]
+    },
+    "deep_only": 17,
+    "light_only": 0
+  },
+  "single": {
+    "n": 269,
+    "light": {
+      "found": 0.967,
+      "ci95": [
+        0.944,
+        0.988
+      ]
+    },
+    "deep": {
+      "found": 0.985,
+      "ci95": [
+        0.969,
+        0.997
+      ]
+    },
+    "candidates": {
+      "found": 0.996,
+      "ci95": [
+        0.988,
+        1.0
+      ]
+    },
+    "deep_only": 6,
+    "light_only": 1
+  }
+}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 5447.93it/s]
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 4769.97it/s]
+p3-001 light 
+p3-002 deep 
+p3-003 light 
+p3-004 light 
+p3-005 light 
+p3-006 light 
+p3-007 light 
+p3-008 light 
+p3-009 light 
+p3-010 light 
+p3-011 deep 
+p3-012 light 
+p3-013 light 
+p3-014 light 
+p3-015 light 
+p3-016 light 
+p3-017 light 
+p3-018 light 
+p3-019 light 
+p3-020 light 
+p3-021 light 
+p3-022 light 
+p3-023 light 
+p3-024 light 
+p3-025 light 
+p3-026 light 
+p3-027 light 
+p3-028 light 
+p3-029 light 
+p3-030 light 
+p3-031 deep (all failed)
+p3-032 light 
+p3-033 light 
+p3-034 deep (all failed)
+p3-035 deep 
+p3-036 light 
+p3-037 light 
+p3-038 light 
+p3-039 deep 
+p3-040 light 
+p3-041 light 
+p3-042 light 
+p3-043 light 
+p3-044 light 
+p3-045 light 
+p3-046 light 
+p3-047 light 
+p3-048 deep 
+p3-049 light 
+p3-050 light 
+p3-051 none 
+p3-052 light 
+p3-053 light 
+p3-054 light 
+p3-055 light 
+p3-056 light 
+p3-057 light 
+p3-058 light 
+p3-059 light 
+p3-060 light 
+p3-061 light 
+p3-062 light 
+p3-063 light 
+p3-064 light 
+p3-065 light 
+p3-066 light 
+p3-067 light 
+p3-068 none 
+p3-069 light 
+p3-070 light 
+p3-071 light 
+p3-072 light 
+p3-073 light 
+p3-074 deep 
+p3-075 light 
+p3-076 light 
+p3-077 light 
+p3-078 light 
+p3-079 light 
+p3-080 light 
+p3-081 deep 
+p3-082 light 
+p3-083 light 
+p3-084 light 
+p3-085 light 
+p3-086 deep 
+p3-087 light 
+p3-088 light 
+p3-089 light 
+p3-090 deep (all failed)
+p3-091 light 
+p3-092 light 
+p3-093 light 
+p3-094 light 
+p3-095 light 
+p3-096 light 
+p3-097 light 
+p3-098 light 
+p3-099 light 
+p3-100 light 
+p3-101 light 
+p3-102 light 
+p3-103 light 
+p3-104 light 
+p3-105 light 
+p3-106 light 
+p3-107 light 
+p3-108 light 
+p3-109 light 
+p3-110 light 
+p3-111 light 
+p3-112 light 
+p3-113 light 
+p3-114 light 
+p3-115 light 
+p3-116 light 
+p3-117 light 
+p3-118 light 
+p3-119 light 
+p3-120 light 
+p3-121 light 
+p3-122 light 
+p3-123 light 
+p3-124 light 
+p3-125 light 
+p3-126 none 
+p3-127 light 
+p3-128 light 
+p3-129 light 
+p3-130 light 
+p3-131 light 
+p3-132 deep 
+p3-133 light 
+p3-134 light 
+p3-135 light 
+p3-136 light 
+p3-137 light 
+p3-138 light 
+p3-139 light 
+p3-140 light 
+p3-141 light 
+p3-142 light 
+p3-143 none 
+p3-144 light 
+p3-145 light 
+p3-146 light 
+p3-147 light 
+p3-148 light 
+p3-149 light 
+p3-150 light 
+p3-151 light 
+p3-152 light 
+p3-153 light 
+p3-154 light 
+p3-155 light 
+p3-156 light 
+p3-157 deep (all failed)
+p3-158 light 
+p3-159 light 
+p3-160 light 
+p3-161 light 
+p3-162 light 
+p3-163 light 
+p3-164 light 
+p3-165 light 
+p3-166 light 
+p3-167 light 
+p3-168 light 
+p3-169 light 
+p3-170 light 
+p3-171 light 
+p3-172 light 
+p3-173 light 
+p3-174 light 
+p3-175 light 
+p3-176 light 
+p3-177 light 
+p3-178 light 
+p3-179 light 
+p3-180 light 
+p3-181 light 
+p3-182 light 
+p3-183 light 
+p3-184 light 
+p3-185 deep (all failed)
+p3-186 light 
+p3-187 light 
+p3-188 light 
+p3-189 deep (all failed)
+p3-190 light 
+p3-191 light 
+p3-192 light 
+p3-193 light 
+p3-194 light 
+p3-195 light 
+p3-196 light 
+p3-197 light 
+p3-198 light 
+p3-199 light 
+p3-200 light 
+p3-201 light 
+p3-202 light 
+p3-203 light 
+p3-204 deep (all failed)
+p3-205 light 
+p3-206 light 
+p3-207 light 
+p3-208 light 
+p3-209 light 
+p3-210 light 
+p3-211 light 
+p3-212 light 
+p3-213 light 
+p3-214 light 
+p3-215 light 
+p3-216 light 
+p3-217 light 
+p3-218 light 
+p3-219 light 
+p3-220 light 
+p3-221 light 
+p3-222 light 
+p3-223 light 
+p3-224 light 
+p3-225 light 
+p3-226 deep 
+p3-227 light 
+p3-228 deep 
+p3-229 light 
+p3-230 light 
+p3-231 light 
+p3-232 light 
+p3-233 light 
+p3-234 light 
+p3-235 deep 
+p3-236 light 
+p3-237 light 
+p3-238 light 
+p3-239 deep (all failed)
+p3-240 light 
+p3-241 deep 
+p3-242 light 
+p3-243 deep 
+p3-244 deep (all failed)
+p3-245 deep (all failed)
+p3-246 deep 
+p3-247 light 
+p3-248 deep 
+p3-249 light 
+p3-250 deep 
+p3-251 light 
+p3-252 deep (all failed)
+p3-253 light 
+p3-254 light 
+p3-255 deep 
+p3-256 deep 
+p3-257 light 
+p3-258 light 
+p3-259 deep (all failed)
+p3-260 deep 
+p3-261 light 
+p3-262 light 
+p3-263 light 
+p3-264 deep 
+p3-265 light 
+p3-266 light 
+p3-267 light 
+p3-268 light 
+p3-269 light 
+p3-270 deep 
+p3-271 light 
+p3-272 light 
+p3-273 deep 
+p3-274 deep 
+p3-275 light 
+p3-276 light 
+p3-277 light 
+p3-278 light 
+p3-279 light 
+p3-280 light 
+p3-281 deep (all failed)
+p3-282 deep (all failed)
+p3-283 deep (all failed)
+p3-284 deep (all failed)
+p3-285 light 
+p3-286 light 
+p3-287 light 
+p3-288 light 
+p3-289 light 
+p3-290 light 
+p3-291 none 
+p3-292 none 
+p3-293 none 
+p3-294 none 
+p3-295 none 
+p3-296 none 
+p3-297 none 
+p3-298 none 
+p3-299 none 
+p3-300 none 
+p3-301 none 
+p3-302 none 
+p3-303 none 
+p3-304 none 
+p3-305 none 
+p3-306 none 
+p3-307 none 
+p3-308 none 
+p3-309 none 
+p3-310 none 
+p3-311 none 
+p3-312 none 
+p3-313 none 
+p3-314 none 
+p3-315 none 
+p3-316 none 
+p3-317 none 
+p3-318 none 
+p3-319 none 
+p3-320 none 
+p3-321 deep (all failed)
+p3-322 none 
+p3-323 none 
+p3-324 none 
+p3-325 none 
+p3-326 none 
+p3-327 none 
+p3-328 none 
+p3-329 none 
+p3-330 none 
+p3-331 none 
+p3-332 none 
+p3-333 none 
+p3-334 none 
+p3-335 none 
+p3-336 none 
+p3-337 none 
+p3-338 none 
+p3-339 none 
+p3-340 none 
+p3-341 none 
+p3-342 none 
+p3-343 none 
+p3-344 none 
+p3-345 none 
+p3-346 none 
+p3-347 none 
+p3-348 none 
+p3-349 none 
+p3-350 none 
+p3-351 light 
+p3-352 light 
+p3-353 light 
+p3-354 light 
+p3-355 light 
+p3-356 deep 
+p3-357 light 
+p3-358 light 
+p3-359 deep (all failed)
+p3-360 light 
+p3-361 light 
+p3-362 light 
+p3-363 light 
+p3-364 light 
+p3-365 light 
+p3-366 light 
+p3-367 light 
+p3-368 light 
+p3-369 light 
+p3-370 light 
+p3-371 light 
+p3-372 light 
+p3-373 deep 
+p3-374 light 
+p3-375 light 
+p3-376 light 
+p3-377 light 
+p3-378 light 
+p3-379 light 
+p3-380 light 
+p3-381 light 
+p3-382 light 
+p3-383 light 
+p3-384 light 
+p3-385 light 
+p3-386 light 
+p3-387 light 
+p3-388 light 
+p3-389 light 
+p3-390 light 
+p3-391 light 
+p3-392 light 
+p3-393 light 
+p3-394 light 
+p3-395 light 
+p3-396 light 
+p3-397 light 
+p3-398 light 
+p3-399 light 
+p3-400 light 
+p3-401 light 
+p3-402 light 
+p3-403 light 
+p3-404 deep 
+p3-405 light 
+p3-406 light 
+p3-407 deep (all failed)
+p3-408 deep (all failed)
+p3-409 none 
+p3-410 none 
+p3-411 none 
+p3-412 none 
+p3-413 none 
+p3-414 error: openai/gpt-oss-20b returned invalid JSON: Invalid control character at: line 1 column 289 (char 288)
+p3-415 none 
+p3-416 none 
+p3-417 none 
+p3-418 none 
+p3-419 none 
+p3-420 none 
+p3-421 none 
+p3-422 none 
+p3-423 none 
+p3-424 none 
+p3-425 none 
+p3-426 none 
+p3-427 none 
+p3-428 none 
+{
+  "meta": {
+    "generator_model": "Qwen/Qwen3-4B-Instruct-2507-FP8",
+    "judge_model": "openai/gpt-oss-20b",
+    "backend": {
+      "generator": {
+        "type": "openai-compatible",
+        "host": "127.0.0.1:8000"
+      },
+      "judge": {
+        "type": "openai-compatible",
+        "host": "127.0.0.1:8001"
+      }
+    },
+    "embedder": "BAAI/bge-small-en-v1.5",
+    "corpus_fingerprint": "9d37bcfb741b1c3678e3aa8a63c9a2aefb2e855b8253bca7d766fb17a4d5986c",
+    "k": {
+      "light": 3,
+      "deep_candidates": 30,
+      "deep": 10
+    },
+    "git_commit": "96aef62ebdfec665883bbfc124cce3f205a973dc",
+    "gpu_name": "NVIDIA A100-SXM4-40GB"
+  },
+  "cost_definition": {
+    "primary": "tokens_per_1k_and_gpu_s_per_1k",
+    "description": "No price env vars set; dollars omitted. Cost is reported as prompt+generated tokens per 1,000 questions and GPU-seconds (generation + applicable rewrite wall time) per 1,000 questions."
+  },
+  "test_questions": 110,
+  "error_rows_skipped": 1,
+  "label_counts_train": {
+    "light": 222,
+    "deep": 33,
+    "none": 62
+  },
+  "label_counts_test": {
+    "light": 76,
+    "deep": 14,
+    "none": 20
+  },
+  "deep_breakdown_train": {
+    "genuine_deep": 20,
+    "all_failed": 13
+  },
+  "all_routes_failed": {
+    "train": 13,
+    "test": 7
+  },
+  "systems": {
+    "never retrieve": {
+      "accuracy": 0.182,
+      "ci95": [
+        0.105,
+        0.315
+      ],
+      "correct": 20,
+      "n": 110,
+      "tokens_per_1k": 93690.9,
+      "prompt_tokens_per_1k": 78690.9,
+      "generated_tokens_per_1k": 15000.0,
+      "gpu_s_per_1k": 102.09,
+      "routes": {
+        "none": 110
+      },
+      "local_ms_p50": 0.0,
+      "local_ms_p95": 0.0,
+      "llm_s_p50": 0.08,
+      "llm_s_p95": 0.23,
+      "e2e_s_p50": 0.079,
+      "e2e_s_p95": 0.232
+    },
+    "always light": {
+      "accuracy": 0.764,
+      "ci95": [
+        0.643,
+        0.848
+      ],
+      "correct": 84,
+      "n": 110,
+      "tokens_per_1k": 413781.8,
+      "prompt_tokens_per_1k": 382772.7,
+      "generated_tokens_per_1k": 31009.1,
+      "gpu_s_per_1k": 203.71,
+      "routes": {
+        "light": 110
+      },
+      "local_ms_p50": 13.8,
+      "local_ms_p95": 17.0,
+      "llm_s_p50": 0.18,
+      "llm_s_p95": 0.4,
+      "e2e_s_p50": 0.192,
+      "e2e_s_p95": 0.414
+    },
+    "always deep": {
+      "accuracy": 0.827,
+      "ci95": [
+        0.712,
+        0.902
+      ],
+      "correct": 91,
+      "n": 110,
+      "tokens_per_1k": 965981.8,
+      "prompt_tokens_per_1k": 927109.1,
+      "generated_tokens_per_1k": 38872.7,
+      "gpu_s_per_1k": 279.95,
+      "routes": {
+        "deep": 110
+      },
+      "local_ms_p50": 33.1,
+      "local_ms_p95": 35.2,
+      "llm_s_p50": 0.24,
+      "llm_s_p95": 0.62,
+      "e2e_s_p50": 0.268,
+      "e2e_s_p95": 0.658
+    },
+    "router": {
+      "accuracy": 0.782,
+      "ci95": [
+        0.714,
+        0.853
+      ],
+      "correct": 86,
+      "n": 110,
+      "tokens_per_1k": 388663.6,
+      "prompt_tokens_per_1k": 355372.7,
+      "generated_tokens_per_1k": 33290.9,
+      "gpu_s_per_1k": 217.95,
+      "routes": {
+        "light": 71,
+        "none": 29,
+        "deep": 10
+      },
+      "local_ms_p50": 13.7,
+      "local_ms_p95": 33.0,
+      "llm_s_p50": 0.18,
+      "llm_s_p95": 0.51,
+      "e2e_s_p50": 0.192,
+      "e2e_s_p95": 0.526
+    },
+    "oracle": {
+      "accuracy": 0.936,
+      "ci95": [
+        0.88,
+        0.986
+      ],
+      "correct": 103,
+      "n": 110,
+      "tokens_per_1k": 436945.5,
+      "prompt_tokens_per_1k": 397736.4,
+      "generated_tokens_per_1k": 39209.1,
+      "gpu_s_per_1k": 254.26,
+      "routes": {
+        "light": 76,
+        "deep": 14,
+        "none": 20
+      },
+      "local_ms_p50": 13.8,
+      "local_ms_p95": 33.1,
+      "llm_s_p50": 0.2,
+      "llm_s_p95": 0.57,
+      "e2e_s_p50": 0.221,
+      "e2e_s_p95": 0.586
+    }
+  },
+  "router_minus_baseline": {
+    "never retrieve": {
+      "delta": 0.6,
+      "ci95": [
+        0.468,
+        0.69
+      ]
+    },
+    "always light": {
+      "delta": 0.018,
+      "ci95": [
+        -0.075,
+        0.152
+      ]
+    },
+    "always deep": {
+      "delta": -0.045,
+      "ci95": [
+        -0.137,
+        0.085
+      ]
+    }
+  },
+  "company_questions_only": {
+    "systems": {
+      "never retrieve": {
+        "accuracy": 0.062,
+        "ci95": [
+          0.02,
+          0.128
+        ],
+        "correct": 6,
+        "n": 96,
+        "tokens_per_1k": 91770.8,
+        "prompt_tokens_per_1k": 79197.9,
+        "generated_tokens_per_1k": 12572.9,
+        "gpu_s_per_1k": 88.04,
+        "routes": {
+          "none": 96
+        },
+        "local_ms_p50": 0.0,
+        "local_ms_p95": 0.0,
+        "llm_s_p50": 0.08,
+        "llm_s_p95": 0.08,
+        "e2e_s_p50": 0.078,
+        "e2e_s_p95": 0.081
+      },
+      "always light": {
+        "accuracy": 0.854,
+        "ci95": [
+          0.764,
+          0.923
+        ],
+        "correct": 82,
+        "n": 96,
+        "tokens_per_1k": 415989.6,
+        "prompt_tokens_per_1k": 382708.3,
+        "generated_tokens_per_1k": 33281.2,
+        "gpu_s_per_1k": 216.99,
+        "routes": {
+          "light": 96
+        },
+        "local_ms_p50": 13.9,
+        "local_ms_p95": 16.8,
+        "llm_s_p50": 0.18,
+        "llm_s_p95": 0.42,
+        "e2e_s_p50": 0.2,
+        "e2e_s_p95": 0.431
+      },
+      "always deep": {
+        "accuracy": 0.927,
+        "ci95": [
+          0.859,
+          0.979
+        ],
+        "correct": 89,
+        "n": 96,
+        "tokens_per_1k": 971062.5,
+        "prompt_tokens_per_1k": 928791.7,
+        "generated_tokens_per_1k": 42270.8,
+        "gpu_s_per_1k": 299.97,
+        "routes": {
+          "deep": 96
+        },
+        "local_ms_p50": 33.1,
+        "local_ms_p95": 35.3,
+        "llm_s_p50": 0.24,
+        "llm_s_p95": 0.68,
+        "e2e_s_p50": 0.276,
+        "e2e_s_p95": 0.709
+      },
+      "router": {
+        "accuracy": 0.76,
+        "ci95": [
+          0.685,
+          0.835
+        ],
+        "correct": 73,
+        "n": 96,
+        "tokens_per_1k": 421020.8,
+        "prompt_tokens_per_1k": 387437.5,
+        "generated_tokens_per_1k": 33583.3,
+        "gpu_s_per_1k": 220.69,
+        "routes": {
+          "light": 71,
+          "none": 16,
+          "deep": 9
+        },
+        "local_ms_p50": 13.8,
+        "local_ms_p95": 33.0,
+        "llm_s_p50": 0.18,
+        "llm_s_p95": 0.51,
+        "e2e_s_p50": 0.192,
+        "e2e_s_p95": 0.521
+      },
+      "oracle": {
+        "accuracy": 0.927,
+        "ci95": [
+          0.859,
+          0.979
+        ],
+        "correct": 89,
+        "n": 96,
+        "tokens_per_1k": 485083.3,
+        "prompt_tokens_per_1k": 444770.8,
+        "generated_tokens_per_1k": 40312.5,
+        "gpu_s_per_1k": 262.41,
+        "routes": {
+          "light": 76,
+          "deep": 14,
+          "none": 6
+        },
+        "local_ms_p50": 14.0,
+        "local_ms_p95": 33.1,
+        "llm_s_p50": 0.21,
+        "llm_s_p95": 0.54,
+        "e2e_s_p50": 0.232,
+        "e2e_s_p95": 0.561
+      }
+    },
+    "router_minus_baseline": {
+      "never retrieve": {
+        "delta": 0.698,
+        "ci95": [
+          0.606,
+          0.782
+        ]
+      },
+      "always light": {
+        "delta": -0.094,
+        "ci95": [
+          -0.158,
+          -0.019
+        ]
+      },
+      "always deep": {
+        "delta": -0.167,
+        "ci95": [
+          -0.226,
+          -0.1
+        ]
+      }
+    }
+  },
+  "router_accuracy": {
+    "overall": 0.757,
+    "overall_ci95": [
+      0.68,
+      0.835
+    ],
+    "light_vs_deep": 0.747,
+    "light_vs_deep_ci95": [
+      0.655,
+      0.831
+    ],
+    "majority_class": "light",
+    "majority_baseline": 0.738,
+    "majority_baseline_ci95": [
+      0.592,
+      0.824
+    ],
+    "by_type": {
+      "followup": 0.625,
+      "general": 0.929,
+      "multi": 0.8,
+      "single": 0.746,
+      "unanswerable": 0.5
+    },
+    "questions": 103,
+    "all_failed_left_out": 7
+  },
+  "threshold": 0.0,
+  "threshold_selection": {
+    "method": "group_kfold",
+    "folds": 5,
+    "always_deep_cv_accuracy": 0.814,
+    "tolerance": 0.01,
+    "cv_curve": {
+      "0.0": {
+        "accuracy": 0.811,
+        "cost": 349.4984
+      },
+      "0.4": {
+        "accuracy": 0.82,
+        "cost": 376.8675
+      },
+      "0.5": {
+        "accuracy": 0.864,
+        "cost": 562.3754
+      },
+      "0.6": {
+        "accuracy": 0.893,
+        "cost": 760.3628
+      },
+      "0.7": {
+        "accuracy": 0.896,
+        "cost": 854.7476
+      },
+      "0.8": {
+        "accuracy": 0.849,
+        "cost": 902.6088
+      },
+      "0.9": {
+        "accuracy": 0.817,
+        "cost": 927.7129
+      },
+      "1.0": {
+        "accuracy": 0.814,
+        "cost": 932.0063
+      }
+    }
+  },
+  "threshold_curve": {
+    "0.0": {
+      "accuracy": 0.782,
+      "tokens_per_1k": 388663.6,
+      "gpu_s_per_1k": 217.95
+    },
+    "0.4": {
+      "accuracy": 0.836,
+      "tokens_per_1k": 486890.9,
+      "gpu_s_per_1k": 236.28
+    },
+    "0.5": {
+      "accuracy": 0.864,
+      "tokens_per_1k": 672836.4,
+      "gpu_s_per_1k": 260.07
+    },
+    "0.6": {
+      "accuracy": 0.9,
+      "tokens_per_1k": 793900.0,
+      "gpu_s_per_1k": 270.04
+    },
+    "0.7": {
+      "accuracy": 0.918,
+      "tokens_per_1k": 882263.6,
+      "gpu_s_per_1k": 282.92
+    },
+    "0.8": {
+      "accuracy": 0.882,
+      "tokens_per_1k": 913681.8,
+      "gpu_s_per_1k": 281.7
+    },
+    "0.9": {
+      "accuracy": 0.827,
+      "tokens_per_1k": 965981.8,
+      "gpu_s_per_1k": 279.95
+    }
+  },
+  "environment": {
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "python": "3.12.3",
+    "fake_models": false,
+    "torch": "2.14.1+cu130",
+    "device": "cuda",
+    "meta": {
+      "generator_model": "Qwen/Qwen3-4B-Instruct-2507-FP8",
+      "judge_model": "openai/gpt-oss-20b",
+      "backend": {
+        "generator": {
+          "type": "openai-compatible",
+          "host": "127.0.0.1:8000"
+        },
+        "judge": {
+          "type": "openai-compatible",
+          "host": "127.0.0.1:8001"
+        }
+      },
+      "embedder": "BAAI/bge-small-en-v1.5",
+      "corpus_fingerprint": "9d37bcfb741b1c3678e3aa8a63c9a2aefb2e855b8253bca7d766fb17a4d5986c",
+      "k": {
+        "light": 3,
+        "deep_candidates": 30,
+        "deep": 10
+      },
+      "git_commit": "96aef62ebdfec665883bbfc124cce3f205a973dc",
+      "gpu_name": "NVIDIA A100-SXM4-40GB"
+    }
+  }
+}
+wrote /content/adaptive-retrieval/results/spotcheck.csv: set label_ok to 1 or 0, then run `python router.py spotcheck --sheet /content/adaptive-retrieval/results/spotcheck.csv`
+Done. Results written to /content/adaptive-retrieval/results/
+Reminder: judged metrics are 'judge unvalidated' until /content/adaptive-retrieval/results/spotcheck.csv is reviewed by hand.
