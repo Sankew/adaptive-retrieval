@@ -180,6 +180,9 @@ fi
 "$VLLM_BIN" "${GEN_ARGS[@]}" > /tmp/vllm_gen.log 2>&1 &
 GEN_PID=$!
 PIDS+=("$GEN_PID")
+# Start the judge only after the generator is up: vLLM sizes its KV cache from free memory at startup,
+# so two servers profiling at once starve each other.
+wait_for_vllm "$GEN_PORT" "$GEN_PID" "$GEN_MODEL" /tmp/vllm_gen.log
 
 if [[ "$JUDGE_MODEL" != "$GEN_MODEL" ]]; then
   JUDGE_ARGS=(serve "$JUDGE_MODEL" --host 127.0.0.1 --port "$JUDGE_PORT" --gpu-memory-utilization "$JUDGE_UTIL" --max-model-len "$JUDGE_MAX_MODEL_LEN")
@@ -193,7 +196,6 @@ if [[ "$JUDGE_MODEL" != "$GEN_MODEL" ]]; then
   PIDS+=("$JUDGE_PID")
 fi
 
-wait_for_vllm "$GEN_PORT" "$GEN_PID" "$GEN_MODEL" /tmp/vllm_gen.log
 if [[ "$JUDGE_MODEL" != "$GEN_MODEL" ]]; then
   wait_for_vllm "$JUDGE_PORT" "$JUDGE_PID" "$JUDGE_MODEL" /tmp/vllm_judge.log
   export JUDGE_OPENAI_BASE_URL="http://127.0.0.1:${JUDGE_PORT}/v1"
