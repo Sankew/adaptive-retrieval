@@ -11,6 +11,10 @@ TYPES = {"single", "multi", "general", "followup", "unanswerable"}
 NO_SOURCES = {"general", "unanswerable"}
 FIELDS = {"id": str, "question": str, "reference_answer": str, "sources": list, "type": str, "history": list,
           "group": str, "split": str, "origin": str}
+GENERIC_NUMBERS = {"0", "1", "2", "3", "4", "5"}
+MONTHS = r"(?:january|february|march|april|may|june|july|august|september|october|november|december)"
+DATE_RE = re.compile(rf"\b(?:\d{{1,2}}\s+{MONTHS}|{MONTHS}\s+\d{{1,2}})\b", re.I)
+STANDALONE_NUM_RE = re.compile(r"(?<![A-Za-z0-9:])\d+(?:[.,]\d+)*(?![A-Za-z0-9:])")
 
 
 def norm(text: str) -> str:
@@ -19,6 +23,13 @@ def norm(text: str) -> str:
 
 def numbers(text: str) -> set[str]:
     return {n.replace(",", "") for n in re.findall(r"\d+(?:[.,]\d+)*", text)}
+
+
+def fact_tokens(text: str) -> set[str]:
+    """Dates and standalone numbers (excluding small generic counts) used to catch cross-split fact leakage."""
+    dates = {" ".join(m.lower().split()) for m in DATE_RE.findall(text)}
+    nums = {n.replace(",", "") for n in STANDALONE_NUM_RE.findall(text)} - GENERIC_NUMBERS
+    return dates | nums
 
 
 def check() -> list[str]:
@@ -35,6 +46,7 @@ def check() -> list[str]:
              for r in rows if (ROOT / r["path"]).exists()}
 
     split_of: dict[object, set[str]] = {}  # group, question text or fact -> splits it appears in
+    doc_token_groups: dict[tuple[str, str], dict[str, set[str]]] = {}
     seen: set[str] = set()
     path = ROOT / "eval" / "p3.jsonl"
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -54,6 +66,10 @@ def check() -> list[str]:
         if q.get("sources"):
             fact = ("fact", tuple(sorted(s["document_id"] for s in q["sources"])), norm(q.get("reference_answer", "")))
             split_of.setdefault(fact, set()).add(q.get("split"))
+            tokens = fact_tokens(q.get("reference_answer", "")) | fact_tokens(q.get("question", ""))
+            for s in q["sources"]:
+                for tok in tokens:
+                    doc_token_groups.setdefault((s["document_id"], tok), {}).setdefault(q.get("split"), set()).add(q.get("group"))
         history = q.get("history", [])
         if (q.get("type") == "followup") != bool(history):
             errors.append(f"{where}: follow-ups need history and only follow-ups have it")
@@ -75,6 +91,10 @@ def check() -> list[str]:
     for key, splits in split_of.items():
         if len(splits) > 1:
             errors.append(f"{key} is in both splits: it would leak from train to test")
+    for (doc, tok), by_split in sorted(doc_token_groups.items()):
+        groups = set().union(*by_split.values())
+        if len(by_split) > 1 and len(groups) > 1:
+            errors.append(f"({doc}, {tok!r}) is in both splits under different groups {sorted(groups)}: fact leakage")
     return errors
 
 

@@ -15,8 +15,8 @@ VERSION = {row["document_id"]: row["version"]
            for row in map(json.loads, (ROOT / "corpus/manifest.jsonl").read_text().splitlines())}
 
 
-# A conversation and the templates it restates form one unit (union-find), so a fact can't be asked
-# in a test conversation and trained on as a template question.
+# Conversations, multi-hop templates and the single-fact templates they compose/restate form one unit
+# (union-find), so the same underlying fact can't land in both train and test.
 UNIT: dict[str, str] = {}
 
 
@@ -26,15 +26,26 @@ def unit(group: str) -> str:
     return group
 
 
+def union(a: str, b: str) -> None:
+    ra, rb = sorted((unit(a), unit(b)))
+    UNIT[rb] = ra
+
+
+KNOWN_GROUPS = ({g for g, *_ in FACTS_A + FACTS_B} | {g for g, *_ in MULTI}
+                | {g for g, *_ in CONVERSATIONS} | {g for g, *_ in AGGREGATE})
 for conversation, templates in RESTATES.items():
     for template in templates:
-        a, b = sorted((unit(conversation), unit(template)))
-        UNIT[b] = a
+        assert conversation in KNOWN_GROUPS and template in KNOWN_GROUPS, f"unknown group in RESTATES: {conversation}, {template}"
+        union(conversation, template)
+for group, _docs, _answer, _phrasings, composes in MULTI:
+    for template in composes:
+        assert template in KNOWN_GROUPS, f"unknown group in MULTI composes: {group} -> {template}"
+        union(group, template)
 
 
 def item(question, answer, sources, type_, group, history=()):
-    """`group` is the unit kept in one split (and resampled together): a template, or a conversation with
-    the templates it restates."""
+    """`group` is the unit kept in one split (and resampled together): a template, or a conversation/multi-hop
+    template with the single-fact templates it restates or composes."""
     group = unit(group)
     return {"question": question, "reference_answer": answer,
             "sources": [{"document_id": d, "version": VERSION[d]} for d in sources], "type": type_,
@@ -45,7 +56,7 @@ def item(question, answer, sources, type_, group, history=()):
 rows = []
 for group, doc, answer, phrasings in FACTS_A + FACTS_B:
     rows += [item(q, answer, [doc], "single", group) for q in phrasings]
-for group, docs, answer, phrasings in MULTI:
+for group, docs, answer, phrasings, _composes in MULTI:
     rows += [item(q, answer, docs, "multi" if len(docs) > 1 else "single", group) for q in phrasings]
 for i, (q, answer) in enumerate(GENERAL, 1):
     rows.append(item(q, answer, [], "general", f"gk-{i:02d}"))

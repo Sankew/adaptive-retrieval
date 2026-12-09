@@ -43,15 +43,21 @@ export DATABASE_URL="postgresql://postgres:postgres@localhost:5432/adaptive_rag"
 
 Create `adaptive_rag` once. The Compose service binds to local port 5432. If another project already runs pgvector on that port, reuse that server and create this project's separate database there. Indexing rebuilds the project's tables.
 
-Generation and judging use the Anthropic SDK, or the Gemini API for model IDs that start with `gemini` (set `GEMINI_API_KEY` instead; effort becomes Gemini's thinking level). Replace the placeholders with an API key and actual model IDs that support the request's effort settings and structured JSON output:
+Generation and judging support three backends:
+
+- **OpenAI-compatible server (no paid API):** set `OPENAI_BASE_URL` (for example a local vLLM server on a Colab GPU; optionally `JUDGE_OPENAI_BASE_URL` if the judge runs on a separate port). Requests use Python's stdlib `urllib.request`. See [colab/README.md](colab/README.md) for the Colab runner.
+- **Gemini API:** model IDs starting with `gemini` use `GEMINI_API_KEY` (effort becomes Gemini's thinking level).
+- **Anthropic API:** all other model IDs when `OPENAI_BASE_URL` is unset use `ANTHROPIC_API_KEY`.
+
+Replace the placeholders with actual model IDs that support structured JSON output:
 
 ```bash
-export ANTHROPIC_API_KEY="your-api-key"
+export OPENAI_BASE_URL="http://127.0.0.1:8000/v1"   # or set ANTHROPIC_API_KEY / GEMINI_API_KEY
 export GENERATOR_MODEL="your-generation-model-id"
 export JUDGE_MODEL="your-judging-model-id"
 ```
 
-Local embeddings use `BAAI/bge-small-en-v1.5`; embedding and reranking models are downloaded on first use. Before reporting cost, set `GENERATOR_INPUT_USD_PER_MILLION` and `GENERATOR_OUTPUT_USD_PER_MILLION` to numeric rates for the chosen generation model. The defaults, 0.10 and 0.50, are illustrative.
+Local embeddings use `BAAI/bge-small-en-v1.5`; embedding and reranking models are downloaded on first use. On the open-model backend (or whenever price env vars are unset), dollars are omitted and cost is reported as prompt+generated tokens per 1,000 questions and GPU-seconds (generation wall time). To report dollar estimates for a paid API, set both `GENERATOR_INPUT_USD_PER_MILLION` and `GENERATOR_OUTPUT_USD_PER_MILLION`.
 
 ## Label, train and evaluate
 
@@ -63,10 +69,10 @@ uv run --locked python router.py spotcheck
 uv run --locked python router.py spotcheck --sheet results/spotcheck.csv
 ```
 
-1. **Label:** answer each question on all three routes and judge each answer against its reference. The training label is the first correct route in the order `none`, `light`, `deep`. This selects retrieval depth rather than the lowest measured cost. When all routes fail, the label is `deep` and `all_failed` is recorded.
-2. **Train:** fit TF-IDF word unigrams and bigrams followed by logistic regression with balanced class weights. Training uses the standalone question. A top-class probability below 0.5 sends the question to `deep`.
-3. **Evaluate:** compare the fitted router with fixed routes on the held-out test groups. The threshold curve describes alternative settings; the default threshold is fixed before test results.
-4. **Review:** sample up to 40 questions with their history, rewritten query, route answers and verdicts. The completed sheet reports the share of labels confirmed. Sampling refuses to overwrite a sheet with existing review marks.
+1. **Label:** answer each question on all three routes and judge each answer against its reference. The training label is the first correct route in route order (`none < light < deep`). When all routes fail, the label is `deep` and `all_failed` is recorded.
+2. **Train:** fit TF-IDF word unigrams and bigrams followed by logistic regression with balanced class weights. Training uses the standalone question. By default, the confidence threshold is chosen by 5-fold `GroupKFold` (grouped by `group`) on `train` only: the lowest-cost threshold whose CV accuracy is within 1 percentage point of always-deep CV accuracy. A top-class probability below the chosen threshold sends the question to `deep`.
+3. **Evaluate:** compare the fitted router with fixed routes on the held-out test groups. The threshold curve on test is report-only; the chosen threshold comes from `train` CV (or an explicit `--threshold` override).
+4. **Review:** sample up to 40 questions with their history, rewritten query, route answers and verdicts. The completed sheet reports the share of labels confirmed. Sampling refuses to overwrite a sheet with existing review marks. Judged numbers are **judge unvalidated** until hand labels from this review exist.
 
 Labelling makes generation and judging calls for each route, plus rewrites for follow-ups. It can incur substantial API usage. Complete responses are cached by the full request in `.cache/llm/`; unchanged requests reuse them, while new or failed requests can incur additional charges.
 
@@ -84,9 +90,9 @@ The corpus has **47 current documents** in Markdown, HTML and PDF. Some FAQ page
 | Follow-up | 31 | Resolve context across 25 conversations |
 | Unanswerable | 20 | Abstain when company information is undocumented |
 
-The training split contains **318 questions in 125 groups**; the test split contains **110 questions in 42 groups**. Paraphrases of a fact stay in one group. Conversations are grouped with the fact templates they repeat, using the mapping in `eval/src/other.py`.
+The training split contains **318 questions in 115 groups**; the test split contains **110 questions in 39 groups**. Paraphrases of a fact stay in one group. Conversations and multi-hop templates are unioned with the single-fact templates they restate or compose, using the declarations in `eval/src/other.py`.
 
-The validator rejects groups, identical question text and identical source/reference-answer combinations shared across splits. This catches exact overlap; it cannot rule out every semantic paraphrase.
+The validator rejects groups, identical question text, identical source/reference-answer combinations, and shared `(source document, number-or-date token)` pairs (outside a small whitelist of generic small integers) across splits under different groups. This catches exact and numeric/date fact overlap; it cannot rule out every semantic paraphrase.
 
 Questions are generated from templates. Edit `eval/src/`, rebuild, then validate:
 
@@ -97,14 +103,14 @@ uv run --locked python -m eval.validate
 
 ### Comparisons and metrics
 
-The report compares **never retrieve**, **always light**, **always deep**, the **router**, and an **oracle**. For each question, the oracle selects the cheapest measured correct route, including rewrite cost for retrieval routes. If every route fails, it selects the cheapest route. Its decisions use verdicts that a deployed router would not have.
+The report compares **never retrieve**, **always light**, **always deep**, the **router**, and an **oracle**. For each question, the oracle uses route order (`none < light < deep`), matching the question's label: the first correct route in route order, or `deep` when every route fails. Its decisions use verdicts that a deployed router would not have.
 
 The comparison is also reported for company questions alone. Retrieval routes are instructed to use documents only, so general-knowledge questions can otherwise make route selection look better without showing an improvement in retrieval depth.
 
-- **Answer accuracy:** judged correctness, counts and 95% bootstrap intervals obtained by resampling whole groups. Router-versus-baseline differences are paired on the same questions.
-- **Estimated cost per 1,000 questions:** generation token counts multiplied by configured rates, including applicable rewrites and excluding offline judging. The router pays for follow-up rewrites even when it selects `none`; fixed routes and the oracle pay for them when retrieving. Cached token counts remain in the estimate, so this is not the bill for an evaluation rerun.
-- **Timing:** local embedding, search and reranking time are separate from model latency. Timings come from the labelling pass; cached model latency reflects the original call. The machine and model device are recorded in `results/env.json`.
-- **Route-label accuracy:** overall, by question type, and for light versus deep. Questions where all routes fail are excluded from this metric and counted separately because their `deep` label is arbitrary.
+- **Answer accuracy:** judged correctness, counts and 95% bootstrap intervals obtained by resampling whole groups. Router-versus-baseline differences are paired on the same questions. Judged numbers are **judge unvalidated** until hand labels confirm them.
+- **Cost per 1,000 questions:** always reported as prompt + generated tokens per 1,000 questions (`tokens_per_1k`, broken down into `prompt_tokens_per_1k` and `generated_tokens_per_1k`) and GPU-seconds (`gpu_s_per_1k`, generation + applicable rewrite wall time per 1,000 questions), excluding offline judging. Dollars (`usd_per_1k`) are reported only when both `GENERATOR_INPUT_USD_PER_MILLION` and `GENERATOR_OUTPUT_USD_PER_MILLION` are set. The cost definition is written into `results/routing.json`. The router pays for follow-up rewrites even when it selects `none`; fixed routes and the oracle pay for them when retrieving. Cached token counts remain in the estimate, so this is not the bill for an evaluation rerun.
+- **Timing:** p50 and p95 for local retrieval (`local_ms`, with the cold-start first question dropped), model latency (`llm_s`), and per-query end-to-end latency (`e2e_s = local_ms / 1000 + rewrite_s + llm_s`). Timings come from the labelling pass; cached model latency reflects the original call. Machine, device and provenance metadata (`meta`) are recorded in `results/env.json`, `results/routing.json`, and `results/retrieval.json`.
+- **Route-label accuracy:** overall (with 95% group-bootstrap CI and majority-class baseline), by question type, and for light versus deep (with 95% group-bootstrap CI). Questions where all routes fail are excluded from this metric and counted separately because their `deep` label is arbitrary; `deep_breakdown_train` separates genuine-deep from all-failed counts in train.
 - **Misroutes:** questions where the chosen route differs from the training label. A different route can still answer correctly; the CSV includes answer correctness to distinguish those cases.
 
 ### Output and failures
