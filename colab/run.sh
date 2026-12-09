@@ -105,10 +105,13 @@ if ! command -v uv >/dev/null 2>&1; then
 fi
 uv sync --locked --group models --group dev
 
-# 4. Install a CUDA-12-compatible vLLM build if not already installed (override with VLLM_SPEC).
-VLLM_SPEC="${VLLM_SPEC:-vllm==0.10.2}"
-if ! command -v vllm >/dev/null 2>&1; then
-  pip install -q "$VLLM_SPEC"
+# 4. Install vLLM into its own Python 3.12 venv (avoid fighting Colab's preinstalled torch).
+VLLM_VENV="${VLLM_VENV:-/content/vllm-venv}"
+VLLM_BIN="${VLLM_VENV}/bin/vllm"
+VLLM_SPEC="${VLLM_SPEC:-vllm==0.35.0}"
+if [[ ! -x "$VLLM_BIN" ]]; then
+  uv venv "$VLLM_VENV" --python 3.12 --allow-existing
+  VIRTUAL_ENV="$VLLM_VENV" uv pip install "$VLLM_SPEC"
 fi
 
 if command -v nvidia-smi >/dev/null 2>&1; then
@@ -160,23 +163,32 @@ JUDGE_PORT="${JUDGE_PORT:-8001}"
 
 if [[ "$JUDGE_MODEL" == "$GEN_MODEL" ]]; then
   GEN_UTIL="${GEN_GPU_UTIL:-0.85}"
+  GEN_MAX_MODEL_LEN="${GEN_MAX_MODEL_LEN:-32768}"
 else
-  GEN_UTIL="${GEN_GPU_UTIL:-0.45}"
-  JUDGE_UTIL="${JUDGE_GPU_UTIL:-0.45}"
+  GEN_UTIL="${GEN_GPU_UTIL:-0.25}"
+  JUDGE_UTIL="${JUDGE_GPU_UTIL:-0.50}"
+  GEN_MAX_MODEL_LEN="${GEN_MAX_MODEL_LEN:-16384}"
+  JUDGE_MAX_MODEL_LEN="${JUDGE_MAX_MODEL_LEN:-32768}"
 fi
 
-GEN_ARGS=(serve "$GEN_MODEL" --host 127.0.0.1 --port "$GEN_PORT" --gpu-memory-utilization "$GEN_UTIL")
+GEN_ARGS=(serve "$GEN_MODEL" --host 127.0.0.1 --port "$GEN_PORT" --gpu-memory-utilization "$GEN_UTIL" --max-model-len "$GEN_MAX_MODEL_LEN")
 [[ -n "$VLLM_DTYPE" ]] && GEN_ARGS+=(--dtype "$VLLM_DTYPE")
-[[ -n "${GEN_REVISION:-}" ]] && GEN_ARGS+=(--revision "$GEN_REVISION")
-vllm "${GEN_ARGS[@]}" > /tmp/vllm_gen.log 2>&1 &
+if [[ -n "${GEN_REVISION:-}" ]]; then
+  export GEN_REVISION
+  GEN_ARGS+=(--revision "$GEN_REVISION")
+fi
+"$VLLM_BIN" "${GEN_ARGS[@]}" > /tmp/vllm_gen.log 2>&1 &
 GEN_PID=$!
 PIDS+=("$GEN_PID")
 
 if [[ "$JUDGE_MODEL" != "$GEN_MODEL" ]]; then
-  JUDGE_ARGS=(serve "$JUDGE_MODEL" --host 127.0.0.1 --port "$JUDGE_PORT" --gpu-memory-utilization "$JUDGE_UTIL")
+  JUDGE_ARGS=(serve "$JUDGE_MODEL" --host 127.0.0.1 --port "$JUDGE_PORT" --gpu-memory-utilization "$JUDGE_UTIL" --max-model-len "$JUDGE_MAX_MODEL_LEN")
   [[ -n "$VLLM_DTYPE" ]] && JUDGE_ARGS+=(--dtype "$VLLM_DTYPE")
-  [[ -n "${JUDGE_REVISION:-}" ]] && JUDGE_ARGS+=(--revision "$JUDGE_REVISION")
-  vllm "${JUDGE_ARGS[@]}" > /tmp/vllm_judge.log 2>&1 &
+  if [[ -n "${JUDGE_REVISION:-}" ]]; then
+    export JUDGE_REVISION
+    JUDGE_ARGS+=(--revision "$JUDGE_REVISION")
+  fi
+  "$VLLM_BIN" "${JUDGE_ARGS[@]}" > /tmp/vllm_judge.log 2>&1 &
   JUDGE_PID=$!
   PIDS+=("$JUDGE_PID")
 fi

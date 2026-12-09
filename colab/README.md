@@ -16,9 +16,10 @@
 3. Choose open models from Hugging Face based on your VRAM and export them as environment variables (no model IDs are hardcoded in the script):
    - **Use different model families** for the generator and the judge so the judge does not share the generator's biases.
    - **Pick the stronger model as the judge.**
-   - **Pin exact Hugging Face revisions** (`GEN_REVISION`, `JUDGE_REVISION`) for reproducibility.
+   - **Pin exact Hugging Face revisions** (`GEN_REVISION`, `JUDGE_REVISION`) — passed to `vllm serve --revision` and included in `.cache/llm` keys for reproducibility.
+   - **vLLM environment:** `colab/run.sh` installs `VLLM_SPEC` (default `vllm==0.35.0`) into its own Python 3.12 virtualenv at `/content/vllm-venv` (override with `VLLM_VENV`; skipped if `/content/vllm-venv/bin/vllm` exists) so it does not conflict with Colab's preinstalled PyTorch.
    - **JSON-schema guided decoding:** the judge requires structured JSON output (`response_format` with `type: "json_schema"`). vLLM supports guided JSON-schema decoding out of the box.
-   - Adjust `--gpu-memory-utilization` via `GEN_GPU_UTIL` and `JUDGE_GPU_UTIL` (default `0.45` each when serving two models on one GPU, or `0.85` when serving one model).
+   - **VRAM and context limits:** default split on a 40 GB A100 is `GEN_GPU_UTIL=0.25` and `JUDGE_GPU_UTIL=0.50` (`0.85` when serving one model), leaving room for the embedder and reranker on the same GPU, with `GEN_MAX_MODEL_LEN=16384` and `JUDGE_MAX_MODEL_LEN=32768` (`32768` when serving one model). Override any of these via env vars.
 
 4. Run a smoke test first (`--smoke N` runs `N` questions end to end across retrieval, label, evaluate, and spotcheck, writing to `results/smoke/` so full results are not overwritten):
    ```bash
