@@ -77,6 +77,9 @@ class FakeReranker:
         return [chunks[i] for i in sorted(range(len(chunks)), key=lambda i: -overlap[i])]
 
 
+MAX_RESPONSE_BYTES = 16 * 1024 * 1024  # far above any max_tokens reply; guards against a misbehaving endpoint
+
+
 class LLMError(RuntimeError):
     """A response that can't be used: refused, cut off at max_tokens, stopped for another reason, or not the
     JSON its schema asked for. Carries the tokens it still cost."""
@@ -255,7 +258,9 @@ class LLM:
         req = urllib.request.Request(f"{base_url}/chat/completions",
                                      data=json.dumps(body).encode("utf-8"), headers=headers, method="POST")
         with urllib.request.urlopen(req, timeout=600.0) as resp:
-            raw = resp.read()
+            raw = resp.read(MAX_RESPONSE_BYTES + 1)
+        if len(raw) > MAX_RESPONSE_BYTES:
+            raise LLMError(f"{request['model']} response exceeded {MAX_RESPONSE_BYTES} bytes")
         try:
             data = json.loads(raw.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as e:

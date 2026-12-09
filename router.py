@@ -136,11 +136,13 @@ def run_route(route: str, q: dict, query: str, conn, embedder, reranker, llm: LL
         candidates = store.search(conn, embedder.embed([query], query=True)[0], DEEP_CANDIDATES)
         chunks = reranker.rerank(query, candidates)[:DEEP_K]
     out = {"local_ms": (time.perf_counter() - start) * 1000, "chunks": [f"{c['document_id']}:{c['section']}" for c in chunks or []]}
+    llm_start = time.perf_counter()
     try:
         result = answer(llm, q["question"], chunks, q["history"])
-    except LLMError as e:
+    except LLMError as e:  # a truncated or refused generation still took GPU time: count it
         return out | {"text": "", "input_tokens": e.input_tokens, "output_tokens": e.output_tokens,
-                      "usd": usd(e.input_tokens, e.output_tokens), "llm_s": None, "failed": str(e)}
+                      "usd": usd(e.input_tokens, e.output_tokens),
+                      "llm_s": round(time.perf_counter() - llm_start, 3), "failed": str(e)}
     return out | {"text": result["text"], "input_tokens": result["input_tokens"], "output_tokens": result["output_tokens"],
                   "usd": usd(result["input_tokens"], result["output_tokens"]),
                   "llm_s": result.get("latency_s")}
@@ -225,12 +227,18 @@ class Router:
         self.model = make_pipeline(TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, min_df=1),
                                    LogisticRegression(max_iter=2000, class_weight="balanced"))
         self.threshold = threshold
+        self.only_label: str | None = None
 
     def fit(self, texts: list[str], labels: list[str]) -> "Router":
-        self.model.fit(texts, labels)
+        # Logistic regression needs two classes; a small sample (e.g. a smoke run) can have one.
+        self.only_label = labels[0] if len(set(labels)) == 1 else None
+        if self.only_label is None:
+            self.model.fit(texts, labels)
         return self
 
     def route(self, texts: list[str]) -> list[str]:
+        if self.only_label is not None:
+            return [self.only_label] * len(texts)
         probs = self.model.predict_proba(texts)
         classes = self.model.classes_
         return [classes[p.argmax()] if p.max() >= self.threshold else "deep" for p in probs]

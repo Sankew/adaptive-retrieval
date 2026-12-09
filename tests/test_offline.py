@@ -141,7 +141,7 @@ def test_openai_compatible_backend_maps_request_caches_and_rejects_non_stop(tmp_
         def __init__(self, payload: dict) -> None:
             self._data = json.dumps(payload).encode("utf-8")
 
-        def read(self) -> bytes:
+        def read(self, n: int = -1) -> bytes:
             return self._data
 
         def __enter__(self):
@@ -189,10 +189,10 @@ def test_openai_compatible_backend_maps_request_caches_and_rejects_non_stop(tmp_
     assert not transient(urllib.error.HTTPError(url, 401, "Unauthorized", {}, io.BytesIO()))
 
 
-def test_fact_tokens_extracts_dates_and_non_generic_numbers():
+def test_fact_tokens_extracts_dates_and_numbers():
     toks = fact_tokens("14 September; kept 18 months or 1,500 cycles; within 3 days; at 10:00 for SEV1.")
-    assert {"14 september", "18", "1500"} <= toks
-    assert "3" not in toks and "1" not in toks and "10" not in toks
+    assert {"14 september", "18", "1500", "3"} <= toks  # small numbers are facts too ("after 3 days")
+    assert "1" not in toks and "10" not in toks  # parts of "SEV1" and "10:00", not standalone numbers
 
 
 def test_openai_compatible_cache_keys_on_normalized_endpoint_and_revision(tmp_path, monkeypatch):
@@ -212,7 +212,7 @@ def test_openai_compatible_cache_keys_on_normalized_endpoint_and_revision(tmp_pa
                 "usage": {"prompt_tokens": 10, "completion_tokens": 5},
             }).encode("utf-8")
 
-        def read(self) -> bytes:
+        def read(self, n: int = -1) -> bytes:
             return self._data
 
         def __enter__(self):
@@ -262,7 +262,7 @@ def test_openai_compatible_handles_incomplete_read_bad_envelopes_and_empty_verdi
         def __init__(self, payload: bytes | Exception) -> None:
             self._payload = payload
 
-        def read(self) -> bytes:
+        def read(self, n: int = -1) -> bytes:
             if isinstance(self._payload, Exception):
                 raise self._payload
             return self._payload
@@ -301,3 +301,9 @@ def test_openai_compatible_handles_incomplete_read_bad_envelopes_and_empty_verdi
         assert raised.value.input_tokens == 55 and raised.value.output_tokens == 7
 
     assert not list(tmp_path.iterdir())
+
+
+def test_router_with_one_label_routes_everything_to_it():
+    # a smoke run's few training questions can all share one label; logistic regression can't fit that
+    from router import Router
+    assert Router(0.5).fit(["a?", "b?"], ["light", "light"]).route(["c?", "d?"]) == ["light", "light"]

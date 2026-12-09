@@ -46,7 +46,7 @@ link_drive_dir() {
       echo "Cannot link $local_dir: exists and is not a directory" >&2
       return 1
     fi
-    local rel src dst
+    local rel src dst kept_drive=0
     while IFS= read -r -d '' src; do
       rel="${src#"$local_dir"/}"
       dst="$drive_dir/$rel"
@@ -54,8 +54,8 @@ link_drive_dir() {
         if [[ -f "$src" && -f "$dst" ]] && cmp -s "$src" "$dst"; then
           continue
         fi
-        echo "Conflict migrating $local_dir to $drive_dir: $rel differs; resolve manually before linking." >&2
-        return 1
+        kept_drive=1  # Drive's copy is from an earlier run: keep it; the clone's copy is set aside below
+        continue
       fi
       mkdir -p "$(dirname "$dst")"
       cp -Pp "$src" "$dst"
@@ -66,7 +66,11 @@ link_drive_dir() {
       mv "$backup" "$local_dir"
       return 1
     fi
-    rm -rf "$backup"
+    if (( kept_drive )); then
+      echo "Kept Drive copies where they differed from this clone; the clone's versions are in $backup" >&2
+    else
+      rm -rf "$backup"
+    fi
   else
     ln -s "$drive_dir" "$local_dir"
   fi
@@ -109,7 +113,9 @@ uv sync --locked --group models --group dev
 VLLM_VENV="${VLLM_VENV:-/content/vllm-venv}"
 VLLM_BIN="${VLLM_VENV}/bin/vllm"
 VLLM_SPEC="${VLLM_SPEC:-vllm==0.35.0}"
-if [[ ! -x "$VLLM_BIN" ]]; then
+VLLM_WANT="${VLLM_SPEC#vllm==}"  # equals VLLM_SPEC when the spec isn't an exact pin
+VLLM_HAVE="$("${VLLM_VENV}/bin/python" -c 'import vllm; print(vllm.__version__)' 2>/dev/null || true)"
+if [[ ! -x "$VLLM_BIN" || ( "$VLLM_WANT" != "$VLLM_SPEC" && "$VLLM_HAVE" != "$VLLM_WANT" ) ]]; then
   uv venv "$VLLM_VENV" --python 3.12 --allow-existing
   VIRTUAL_ENV="$VLLM_VENV" uv pip install "$VLLM_SPEC"
 fi
@@ -161,6 +167,10 @@ wait_for_vllm() {
 GEN_PORT="${GEN_PORT:-8000}"
 JUDGE_PORT="${JUDGE_PORT:-8001}"
 
+if [[ "$GEN_MODEL" == "$JUDGE_MODEL" && "${GEN_REVISION:-}" != "${JUDGE_REVISION:-}" ]]; then
+  echo "error: generator and judge are the same model but GEN_REVISION and JUDGE_REVISION differ; one server can't serve two revisions" >&2
+  exit 1
+fi
 if [[ "$JUDGE_MODEL" == "$GEN_MODEL" ]]; then
   GEN_UTIL="${GEN_GPU_UTIL:-0.85}"
   GEN_MAX_MODEL_LEN="${GEN_MAX_MODEL_LEN:-32768}"
