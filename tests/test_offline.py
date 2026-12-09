@@ -193,6 +193,7 @@ def test_fact_tokens_extracts_dates_and_numbers():
     toks = fact_tokens("14 September; kept 18 months or 1,500 cycles; within 3 days; at 10:00 for SEV1.")
     assert {"14 september", "18", "1500", "3"} <= toks  # small numbers are facts too ("after 3 days")
     assert "1" not in toks and "10" not in toks  # parts of "SEV1" and "10:00", not standalone numbers
+    assert "10:00" in toks  # clock times are facts too
 
 
 def test_openai_compatible_cache_keys_on_normalized_endpoint_and_revision(tmp_path, monkeypatch):

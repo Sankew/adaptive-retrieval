@@ -14,6 +14,7 @@ FIELDS = {"id": str, "question": str, "reference_answer": str, "sources": list, 
 MONTHS = r"(?:january|february|march|april|may|june|july|august|september|october|november|december)"
 DATE_RE = re.compile(rf"\b(?:\d{{1,2}}\s+{MONTHS}|{MONTHS}\s+\d{{1,2}})\b", re.I)
 STANDALONE_NUM_RE = re.compile(r"(?<![A-Za-z0-9:])\d+(?:[.,]\d+)*(?![A-Za-z0-9:])")
+TIME_RE = re.compile(r"(?<![\d:])\d{1,2}:\d{2}(?![\d:])")
 
 
 def norm(text: str) -> str:
@@ -25,10 +26,10 @@ def numbers(text: str) -> set[str]:
 
 
 def fact_tokens(text: str) -> set[str]:
-    """Dates and standalone numbers, small ones included, used to catch cross-split fact leakage."""
+    """Dates, clock times and standalone numbers (small ones included), used to catch cross-split fact leakage."""
     dates = {" ".join(m.lower().split()) for m in DATE_RE.findall(text)}
     nums = {n.replace(",", "") for n in STANDALONE_NUM_RE.findall(text)}
-    return dates | nums
+    return dates | nums | set(TIME_RE.findall(text))
 
 
 def check() -> list[str]:

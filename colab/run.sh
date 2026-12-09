@@ -167,6 +167,7 @@ wait_for_vllm() {
 GEN_PORT="${GEN_PORT:-8000}"
 JUDGE_PORT="${JUDGE_PORT:-8001}"
 
+unset JUDGE_OPENAI_BASE_URL  # set below only when a separate judge server starts; never inherit an old one
 if [[ "$GEN_MODEL" == "$JUDGE_MODEL" && "${GEN_REVISION:-}" != "${JUDGE_REVISION:-}" ]]; then
   echo "error: generator and judge are the same model but GEN_REVISION and JUDGE_REVISION differ; one server can't serve two revisions" >&2
   exit 1

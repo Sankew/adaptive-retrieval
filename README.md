@@ -92,7 +92,7 @@ The corpus has **47 current documents** in Markdown, HTML and PDF. Some FAQ page
 
 The training split contains **318 questions in 115 groups**; the test split contains **110 questions in 39 groups**. Paraphrases of a fact stay in one group. Conversations and multi-hop templates are unioned with the single-fact templates they restate or compose, using the declarations in `eval/src/other.py`.
 
-The validator rejects groups, identical question text, identical source/reference-answer combinations, and shared `(source document, number-or-date token)` pairs (outside a small whitelist of generic small integers) across splits under different groups. This catches exact and numeric/date fact overlap; it cannot rule out every semantic paraphrase.
+The validator rejects groups, identical question text, identical source/reference-answer combinations, and shared `(source document, number, date or clock-time token)` pairs, small numbers included, across splits under different groups. This catches exact and numeric/date fact overlap; it cannot rule out every semantic paraphrase.
 
 Questions are generated from templates. Edit `eval/src/`, rebuild, then validate:
 

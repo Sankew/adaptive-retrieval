@@ -198,7 +198,7 @@ def label(fake: bool, reindex: bool = False, limit: int | None = None,
                         "rewrite_s": rewrite_call.get("latency_s") if rewrite_call else 0.0}
                 for route in ROUTES:
                     result = run_route(route, q, query, conn, embedder, reranker, llm)
-                    if "failed" in result:
+                    if "failed" in result or not result["text"].strip():  # empty: wrong, not an abstention
                         verdict = {"correct": False, "reason": "no usable answer"}
                     else:
                         verdict = judge(llm, q["question"], q["reference_answer"], result["text"], q["history"])
@@ -354,7 +354,10 @@ def choose_threshold(train: list[dict], candidates: tuple[float, ...] = THRESHOL
     indices = np.arange(len(train))
     for tr_idx, va_idx in splitter.split(indices, groups=groups):
         tr_labels = [train[i]["label"] for i in tr_idx]
-        if len(set(tr_labels)) < 2:
+        if len(set(tr_labels)) < 2:  # Router.fit routes everything to the one label; score the fold the same way
+            for t in candidates:
+                for idx in va_idx:
+                    oof[t][idx] = tr_labels[0]
             continue
         clf = Router(0.0).fit([train[i]["query"] for i in tr_idx], tr_labels)
         probs = clf.model.predict_proba([train[i]["query"] for i in va_idx])
