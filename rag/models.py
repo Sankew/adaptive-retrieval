@@ -20,6 +20,13 @@ EMBED_MODEL = "BAAI/bge-small-en-v1.5"
 RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 GENERATOR = os.environ.get("GENERATOR_MODEL", "test-generator")
 JUDGE = os.environ.get("JUDGE_MODEL", "test-judge")
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
+# Set per run for an effort sweep; effort is part of the cache key, so each level gets its own cached calls.
+GENERATOR_EFFORT = os.environ.get("GENERATOR_EFFORT", "").strip() or "low"
+JUDGE_EFFORT = os.environ.get("JUDGE_EFFORT", "").strip() or "high"
+for _name, _value in (("GENERATOR_EFFORT", GENERATOR_EFFORT), ("JUDGE_EFFORT", JUDGE_EFFORT)):
+    if _value not in EFFORTS:
+        raise ValueError(f"{_name} must be one of {', '.join(EFFORTS)}, not {_value!r}")
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "  # bge v1.5 query instruction
 
 
@@ -216,7 +223,9 @@ class LLM:
             cache_key = {"provider": provider, **request}
         path = self.cache_dir / f"{hashlib.sha256(json.dumps(cache_key, sort_keys=True).encode()).hexdigest()}.json"
         if path.exists():
-            return {**json.loads(path.read_text()), "cached": True}
+            cached = json.loads(path.read_text())
+            if cached.get("text", "").strip():  # a blank entry predates the empty-reply check: call again
+                return {**cached, "cached": True}
         start = time.perf_counter()
         if provider == "openai-compatible":
             result = self._openai_compatible(request, base_url)
@@ -224,6 +233,8 @@ class LLM:
             result = self._gemini(request)
         else:
             result = self._anthropic(request)
+        if not result["text"].strip():  # an empty reply is unusable; raising keeps it out of the cache so a rerun retries
+            raise LLMError(f"{model} returned an empty response", result["input_tokens"], result["output_tokens"])
         if schema:
             try:
                 parsed = json.loads(result["text"])

@@ -74,6 +74,15 @@ def test_incomplete_responses_raise_with_their_cost_and_are_not_cached(tmp_path,
     assert raised.value.input_tokens == 100 and len(client.calls) == 2 and not list(tmp_path.iterdir())
 
 
+def test_empty_end_turn_reply_raises_and_is_not_cached(tmp_path):
+    client = FakeClient(text=" ")
+    llm = LLM(client, tmp_path)
+    for _ in range(2):
+        with pytest.raises(LLMError, match="empty response") as raised:
+            answer(llm, "What is 2 + 2?", None, [])
+    assert raised.value.output_tokens == 20 and len(client.calls) == 2 and not list(tmp_path.iterdir())
+
+
 def test_bad_key_or_model_errors_are_not_transient():
     request = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
 
@@ -331,3 +340,31 @@ def test_empty_openai_compatible_reply_raises_and_is_not_cached(tmp_path, monkey
     with pytest.raises(LLMError, match="empty response"):
         LLM(cache_dir=tmp_path).complete("open-gen", "sys", "usr", effort="low", max_tokens=16)
     assert not list(tmp_path.glob("*.json"))
+
+
+def test_effort_comes_from_the_environment_and_rejects_unknown_levels():
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    code = "import rag.models as m; print(m.GENERATOR_EFFORT, m.JUDGE_EFFORT)"
+
+    def run(**env):
+        clean = {k: v for k, v in os.environ.items() if k not in ("GENERATOR_EFFORT", "JUDGE_EFFORT")}
+        return subprocess.run([sys.executable, "-c", code], cwd=root, env={**clean, **env}, capture_output=True, text=True)
+
+    assert run().stdout.split() == ["low", "high"]
+    assert run(GENERATOR_EFFORT="medium", JUDGE_EFFORT="xhigh").stdout.split() == ["medium", "xhigh"]
+    bad = run(JUDGE_EFFORT="extreme")
+    assert bad.returncode != 0 and "JUDGE_EFFORT must be one of" in bad.stderr
+
+
+def test_blank_cache_entry_is_called_again(tmp_path):
+    client = FakeClient(text="4")
+    llm = LLM(client, tmp_path)
+    answer(llm, "What is 2 + 2?", None, [])
+    [entry] = tmp_path.iterdir()
+    entry.write_text(json.dumps({**json.loads(entry.read_text()), "text": ""}))  # as cached before blanks were rejected
+    again = answer(llm, "What is 2 + 2?", None, [])
+    assert len(client.calls) == 2 and not again["cached"] and again["text"] == "4"

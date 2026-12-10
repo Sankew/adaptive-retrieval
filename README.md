@@ -76,6 +76,25 @@ uv run --locked python router.py spotcheck --sheet results/spotcheck.csv
 
 Labelling makes generation and judging calls for each route, plus rewrites for follow-ups. It can incur substantial API usage. Complete responses are cached by the full request in `.cache/llm/`; unchanged requests reuse them, while new or failed requests can incur additional charges.
 
+### Effort sweep
+
+`GENERATOR_EFFORT` (answers and rewrites, default `low`) and `JUDGE_EFFORT` (default `high`) set the Anthropic effort level: `low`, `medium`, `high`, `xhigh` or `max`. Both are recorded in `env.json`. Effort is part of the cache key, so each level makes its own calls. Finish the hand review of `results/spotcheck.csv` first: until it's done the judge is unvalidated, and so is any sweep it scores.
+
+```bash
+unset OPENAI_BASE_URL   # otherwise the generator goes to the OpenAI-compatible server too
+# Keep the judge you hand-checked: same JUDGE_MODEL, served at JUDGE_OPENAI_BASE_URL if it runs on vLLM.
+export GENERATOR_MODEL=claude-haiku-5-5 JUDGE_MODEL="your-hand-checked-judge-id"
+export GENERATOR_INPUT_USD_PER_MILLION=0.10 GENERATOR_OUTPUT_USD_PER_MILLION=0.50   # Haiku 5.5, prompts up to 100K tokens
+for e in low medium high; do
+  export GENERATOR_EFFORT=$e   # exported so evaluate records the same level as label
+  uv run --locked --group models python router.py label --results-dir results/sweep-generator-$e &&
+    uv run --locked python router.py evaluate --results-dir results/sweep-generator-$e
+done
+unset GENERATOR_EFFORT
+```
+
+Compare accuracy and cost per correct answer across the three `routing.json` files, using each run's 95% intervals. Re-running a level reuses its cached answers, so it doesn't measure run-to-run spread.
+
 ### Data and splits
 
 The corpus has **47 current documents** in Markdown, HTML and PDF. Some FAQ pages retain outdated statements that conflict with current policy.
@@ -117,7 +136,7 @@ The comparison is also reported for company questions alone. Retrieval routes ar
 
 Labelling writes `results/labels.jsonl` and `results/env.json`. Evaluation writes `results/routing.json` and `results/misroutes.csv`. Review uses `results/spotcheck.csv`.
 
-Refused or truncated answers count as wrong, with their generation tokens included in cost. Transient API failures and unusable rewrite or judge responses produce error rows, excluded from evaluation and retried on the next labelling run. Invalid credentials or model IDs stop the run. Label files are replaced atomically when a pass finishes; evaluation rejects duplicate IDs and missing question rows.
+Refused, truncated or empty answers count as wrong, with their generation tokens included in cost. Transient API failures and unusable rewrite or judge responses produce error rows, excluded from evaluation and retried on the next labelling run. Invalid credentials or model IDs stop the run. Label files are replaced atomically when a pass finishes; evaluation rejects duplicate IDs and missing question rows.
 
 `label --fake` replaces embeddings and reranking with deterministic substitutes, but **still makes real generation and judging calls**. It writes separate `labels_fake.jsonl` and `env_fake.json` files. Use `evaluate --fake` for those labels. This option is not an API-free smoke test.
 

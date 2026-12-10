@@ -27,7 +27,8 @@ import numpy as np
 from rag import store
 from rag.answer import answer, judge, rewrite
 from rag.ingest import ROOT
-from rag.models import EMBED_MODEL, GENERATOR, JUDGE, LLM, LLMError, backend_info, openai_base_url, transient
+from rag.models import (EMBED_MODEL, GENERATOR, GENERATOR_EFFORT, JUDGE, JUDGE_EFFORT, LLM, LLMError, backend_info,
+                        openai_base_url, transient)
 
 ROUTES = ("none", "light", "deep")  # cheapest first
 THRESHOLDS = (0.0, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0)
@@ -104,6 +105,8 @@ def provenance(fake: bool) -> dict:
     meta: dict = {
         "generator_model": gen_model,
         "judge_model": judge_model,
+        "generator_effort": GENERATOR_EFFORT,
+        "judge_effort": JUDGE_EFFORT,
         "backend": backend,
         "embedder": "fake-hashing" if fake else EMBED_MODEL,
         "corpus_fingerprint": corpus_fp,
@@ -180,8 +183,6 @@ def label(fake: bool, reindex: bool = False, limit: int | None = None,
     llm = LLM()
     out_dir = results_dir or RESULTS
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / ("env_fake.json" if fake else "env.json")).write_text(
-        json.dumps(environment(fake) | {"meta": provenance(fake)}, indent=2) + "\n")
     path = labels_path(fake, out_dir)
     partial = path.with_name(path.name + ".partial")
     with partial.open("w") as out:
@@ -215,6 +216,9 @@ def label(fake: bool, reindex: bool = False, limit: int | None = None,
             out.write(json.dumps(row) + "\n")
             print(q["id"], row["label"], "(all failed)" if row["all_failed"] else "", flush=True)
     os.replace(partial, path)  # a crashed run leaves the previous labels in place
+    # Written with the labels, so a crashed run also leaves the previous labels' environment in place.
+    (out_dir / ("env_fake.json" if fake else "env.json")).write_text(
+        json.dumps(environment(fake) | {"meta": provenance(fake)}, indent=2) + "\n")
 
 
 class Router:
@@ -467,6 +471,9 @@ def evaluate(threshold: float | None = None, fake: bool = False, limit: int | No
     env = out_dir / ("env_fake.json" if fake else "env.json")
     if env.exists():
         report["environment"] = json.loads(env.read_text())
+    labelled_meta = report.get("environment", {}).get("meta", {})
+    for key in ("generator_effort", "judge_effort"):  # the effort the labels were made at, never this shell's
+        report["meta"][key] = labelled_meta.get(key)  # None: the labels predate effort settings
     suffix = "_fake" if fake else ""
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / f"routing{suffix}.json").write_text(json.dumps(report, indent=2) + "\n")

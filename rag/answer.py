@@ -1,7 +1,7 @@
 """Prompting: answers with or without company excerpts, follow-up rewriting, and an LLM judge."""
 import json
 
-from .models import GENERATOR, JUDGE, LLM
+from .models import GENERATOR, GENERATOR_EFFORT, JUDGE, JUDGE_EFFORT, LLM
 
 ABSTAIN = "I don't know based on the company documents."
 
@@ -50,13 +50,13 @@ def prompt(question: str, chunks: list[dict] | None, history: list[dict]) -> str
 def answer(llm: LLM, question: str, chunks: list[dict] | None, history: list[dict]) -> dict:
     """chunks=None is the no-retrieval route."""
     system = UNGROUNDED if chunks is None else GROUNDED
-    return llm.complete(GENERATOR, system, prompt(question, chunks, history), effort="low", max_tokens=8192)
+    return llm.complete(GENERATOR, system, prompt(question, chunks, history), effort=GENERATOR_EFFORT, max_tokens=8192)
 
 
 def rewrite(llm: LLM, question: str, history: list[dict]) -> dict:
     """A follow-up as a standalone question. Its tokens count toward the route's cost."""
     return llm.complete(GENERATOR, REWRITE, conversation(history) + f"Last question: {question}",
-                        effort="low", max_tokens=2048)
+                        effort=GENERATOR_EFFORT, max_tokens=2048)
 
 
 def judge(llm: LLM, question: str, reference: str, candidate: str, history: list[dict]) -> dict:
@@ -64,5 +64,5 @@ def judge(llm: LLM, question: str, reference: str, candidate: str, history: list
         JUDGE, JUDGE_SYSTEM,
         conversation(history) + f"<question>\n{question}\n</question>\n\n<reference_answer>\n{reference}\n"
         f"</reference_answer>\n\n<candidate_answer>\n{candidate}\n</candidate_answer>",
-        effort="high", max_tokens=16000, schema=VERDICT)
+        effort=JUDGE_EFFORT, max_tokens=16000, schema=VERDICT)
     return {**json.loads(result["text"]), **{k: result[k] for k in ("input_tokens", "output_tokens", "cached")}}

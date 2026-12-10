@@ -208,3 +208,17 @@ def test_smoke_results_dir_isolates_outputs_and_caps_questions(tmp_path, monkeyp
     assert (smoke_dir / "routing.json").exists() and sheet == smoke_dir / "spotcheck.csv"
     assert json.loads((full_dir / "routing.json").read_text()) == {"sentinel": "full"}
     assert "p3-001,1" in (full_dir / "spotcheck.csv").read_text()
+
+
+def test_evaluate_reports_the_effort_the_labels_were_made_at(tmp_path, monkeypatch):
+    rows = [labelled(f"q{i}", "train" if i < 6 else "test", "none" if i % 2 else "light", f"question {i}",
+                     {"none": bool(i % 2), "light": True, "deep": True}) for i in range(9)]
+    monkeypatch.setattr(router, "RESULTS", tmp_path)
+    monkeypatch.setattr(router, "questions", lambda: [{"id": r["id"]} for r in rows])
+    (tmp_path / "labels.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    (tmp_path / "env.json").write_text(json.dumps({"meta": {"generator_effort": "medium", "judge_effort": "xhigh"}}))
+    report = router.evaluate(threshold=0.0)  # this process runs at the default efforts, low and high
+    assert report["meta"]["generator_effort"] == "medium" and report["meta"]["judge_effort"] == "xhigh"
+    (tmp_path / "env.json").write_text(json.dumps({"meta": {}}))  # labels made before effort was recorded
+    report = router.evaluate(threshold=0.0)
+    assert report["meta"]["generator_effort"] is None and report["meta"]["judge_effort"] is None
