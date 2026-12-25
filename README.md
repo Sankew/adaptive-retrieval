@@ -1,6 +1,6 @@
 # Adaptive retrieval
 
-[![Checks](https://github.com/Sankew/adaptive-retrieval/actions/workflows/checks.yml/badge.svg?branch=p3-routing)](https://github.com/Sankew/adaptive-retrieval/actions?query=branch%3Ap3-routing)
+[![Checks](https://github.com/Sankew/adaptive-retrieval/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Sankew/adaptive-retrieval/actions?query=branch%3Amain)
 
 Some questions can be answered without documents. Others need one passage or evidence from several sources. This project compares three retrieval routes and trains a small classifier to choose the shallowest route judged correct for each question.
 
