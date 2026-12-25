@@ -12,19 +12,15 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    services:
-      db:
-        image: pgvector/pgvector:pg17
-        env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: rag
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 30
     env:
       TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/rag
     steps:
+      # Not a service container: those hold up every other step for the 10+ seconds this takes.
+      - name: Start Postgres in the background
+        run: |
+          docker run -d --name db -p 127.0.0.1:5432:5432 \
+            -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=rag \
+            pgvector/pgvector:pg17 > "$RUNNER_TEMP/db.log" 2>&1 &
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -36,4 +32,12 @@ jobs:
           uv run --locked python eval/src/build.py
           git diff --exit-code eval/p3.jsonl
       - run: uv run --locked python -m eval.validate
-      - run: uv run --locked --group dev pytest -q
+      - name: Tests that need no database
+        run: uv run --locked --group dev pytest -q --ignore=tests/test_db.py
+      - name: Wait for Postgres
+        run: |
+          # Over TCP: the temporary server that runs during initialisation only listens on a socket.
+          timeout 90 bash -c 'until docker exec db pg_isready -q -h 127.0.0.1 -U postgres 2> /dev/null; do sleep 0.2; done' ||
+            { cat "$RUNNER_TEMP/db.log"; docker logs db; exit 1; }
+      - name: Database tests
+        run: uv run --locked --group dev pytest -q tests/test_db.py
