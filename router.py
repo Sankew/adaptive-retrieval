@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 
 from rag import store
-from rag.answer import answer, judge, rewrite
+from rag.answer import ABSTAIN, answer, judge, rewrite
 from rag.ingest import ROOT
 from rag.models import (EMBED_MODEL, GENERATOR, GENERATOR_EFFORT, JUDGE, JUDGE_EFFORT, LLM, LLMError, backend_info,
                         openai_base_url, transient)
@@ -151,6 +151,16 @@ def run_route(route: str, q: dict, query: str, conn, embedder, reranker, llm: LL
                   "llm_s": result.get("latency_s")}
 
 
+def grade(llm: LLM, q: dict, result: dict) -> dict:
+    """The judge's verdict, except where the rubric leaves nothing to judge: no usable answer is wrong, and the
+    exact abstention sentence is right only for an unanswerable question."""
+    if "failed" in result or not result["text"].strip():  # empty: wrong, not an abstention
+        return {"correct": False, "reason": "no usable answer"}
+    if result["text"].strip() == ABSTAIN:
+        return {"correct": q["type"] == "unanswerable", "reason": "exact abstention, graded by rule"}
+    return judge(llm, q["question"], q["reference_answer"], result["text"], q["history"])
+
+
 def environment(fake: bool) -> dict:
     """Where latency was measured: local_ms depends on the machine and on MPS vs CPU."""
     env = {"platform": platform.platform(), "machine": platform.machine(), "python": platform.python_version(),
@@ -199,10 +209,7 @@ def label(fake: bool, reindex: bool = False, limit: int | None = None,
                         "rewrite_s": rewrite_call.get("latency_s") if rewrite_call else 0.0}
                 for route in ROUTES:
                     result = run_route(route, q, query, conn, embedder, reranker, llm)
-                    if "failed" in result or not result["text"].strip():  # empty: wrong, not an abstention
-                        verdict = {"correct": False, "reason": "no usable answer"}
-                    else:
-                        verdict = judge(llm, q["question"], q["reference_answer"], result["text"], q["history"])
+                    verdict = grade(llm, q, result)
                     row["routes"][route] = {**result, "correct": verdict["correct"], "reason": verdict["reason"]}
             except (LLMError, anthropic.APIError, gemini_errors.APIError, urllib.error.URLError,
                     TimeoutError, ConnectionError, http.client.IncompleteRead) as e:
