@@ -69,12 +69,12 @@ uv run --locked python router.py spotcheck
 uv run --locked python router.py spotcheck --sheet results/spotcheck.csv
 ```
 
-1. **Label:** answer each question on all three routes and judge each answer against its reference. The training label is the first correct route in route order (`none < light < deep`). When all routes fail, the label is `deep` and `all_failed` is recorded.
+1. **Label:** answer each question on all three routes and judge each answer against its reference. An answer that is exactly the abstention sentence is graded by rule instead of by the judge: right for an unanswerable question, wrong otherwise. The published labels were made before this rule, with the judge grading every answer; the rule gives the same verdict on all 532 exact abstentions in them. The training label is the first correct route in route order (`none < light < deep`). When all routes fail, the label is `deep` and `all_failed` is recorded.
 2. **Train:** fit TF-IDF word unigrams and bigrams followed by logistic regression with balanced class weights. Training uses the standalone question. By default, the confidence threshold is chosen by 5-fold `GroupKFold` (grouped by `group`) on `train` only: the lowest-cost threshold whose CV accuracy is within 1 percentage point of always-deep CV accuracy. A top-class probability below the chosen threshold sends the question to `deep`.
 3. **Evaluate:** compare the fitted router with fixed routes on the held-out test groups. The threshold curve on test is report-only; the chosen threshold comes from `train` CV (or an explicit `--threshold` override).
 4. **Review:** sample up to 40 questions with their history, rewritten query, route answers and verdicts. The completed sheet reports the share of labels confirmed. Sampling refuses to overwrite a sheet with existing review marks. Judged numbers are **judge unvalidated** until hand labels from this review exist.
 
-Labelling makes generation and judging calls for each route, plus rewrites for follow-ups. It can incur substantial API usage. Complete responses are cached by the full request in `.cache/llm/`; unchanged requests reuse them, while new or failed requests can incur additional charges.
+Labelling makes a generation call for each route and a judging call for each answer the rule above doesn't settle, plus rewrites for follow-ups. It can incur substantial API usage. Complete responses are cached by the full request in `.cache/llm/`; unchanged requests reuse them, while new or failed requests can incur additional charges.
 
 ### Effort sweep
 

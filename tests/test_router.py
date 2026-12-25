@@ -222,3 +222,19 @@ def test_evaluate_reports_the_effort_the_labels_were_made_at(tmp_path, monkeypat
     (tmp_path / "env.json").write_text(json.dumps({"meta": {}}))  # labels made before effort was recorded
     report = router.evaluate(threshold=0.0)
     assert report["meta"]["generator_effort"] is None and report["meta"]["judge_effort"] is None
+
+
+def test_exact_abstentions_are_graded_by_rule_and_match_every_recorded_verdict(monkeypatch):
+    asked = []
+    monkeypatch.setattr(router, "judge", lambda *args: asked.append(args) or {"correct": True, "reason": "judged"})
+    types = {q["id"]: q for q in router.questions()}
+    recorded = [json.loads(line) for line in (router.ROOT / "results" / "labels.jsonl").read_text().splitlines()]
+    abstentions = [(types[r["id"]], route) for r in recorded if "error" not in r for route in r["routes"].values()
+                   if route["text"].strip() == router.ABSTAIN]
+    assert abstentions
+    assert all(router.grade(None, q, route)["correct"] == route["correct"] for q, route in abstentions)
+    assert not asked
+    q = types[recorded[0]["id"]]
+    assert router.grade(None, q, {"text": router.ABSTAIN + " But it may be 25 days."})["reason"] == "judged"  # anything more
+    assert len(asked) == 1
+    assert router.grade(None, {**q, "type": "unanswerable"}, {"text": router.ABSTAIN, "failed": "cut off"})["correct"] is False
