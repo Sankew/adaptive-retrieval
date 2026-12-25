@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "generator_model": "Qwen/Qwen3-4B-Instruct-2507-FP8",
+    "judge_model": "openai/gpt-oss-20b",
+    "backend": {
+      "generator": {
+        "type": "openai-compatible",
+        "host": "127.0.0.1:8000"
+      },
+      "judge": {
+        "type": "openai-compatible",
+        "host": "127.0.0.1:8001"
+      }
+    },
+    "embedder": "BAAI/bge-small-en-v1.5",
+    "corpus_fingerprint": "9d37bcfb741b1c3678e3aa8a63c9a2aefb2e855b8253bca7d766fb17a4d5986c",
+    "k": {
+      "light": 3,
+      "deep_candidates": 30,
+      "deep": 10
+    },
+    "git_commit": "96aef62ebdfec665883bbfc124cce3f205a973dc",
+    "gpu_name": "NVIDIA A100-SXM4-40GB"
+  },
+  "models": {
+    "embedder": "BAAI/bge-small-en-v1.5",
+    "fake": false
+  },
+  "questions": 317,
+  "multi": {
+    "n": 48,
+    "light": {
+      "found": 0.479,
+      "ci95": [
+        0.326,
+        0.63
+      ]
+    },
+    "deep": {
+      "found": 0.833,
+      "ci95": [
+        0.65,
+        0.959
+      ]
+    },
+    "candidates": {
+      "found": 0.917,
+      "ci95": [
+        0.787,
+        1.0
+      ]
+    },
+    "deep_only": 17,
+    "light_only": 0
+  },
+  "single": {
+    "n": 269,
+    "light": {
+      "found": 0.967,
+      "ci95": [
+        0.944,
+        0.988
+      ]
+    },
+    "deep": {
+      "found": 0.985,
+      "ci95": [
+        0.969,
+        0.997
+      ]
+    },
+    "candidates": {
+      "found": 0.996,
+      "ci95": [
+        0.988,
+        1.0
+      ]
+    },
+    "deep_only": 6,
+    "light_only": 1
+  }
+}

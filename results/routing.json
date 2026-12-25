@@ -1,0 +1,465 @@
+{
+  "meta": {
+    "generator_model": "Qwen/Qwen3-4B-Instruct-2507-FP8",
+    "judge_model": "openai/gpt-oss-20b",
+    "backend": {
+      "generator": {
+        "type": "openai-compatible",
+        "host": "127.0.0.1:8000"
+      },
+      "judge": {
+        "type": "openai-compatible",
+        "host": "127.0.0.1:8001"
+      }
+    },
+    "embedder": "BAAI/bge-small-en-v1.5",
+    "corpus_fingerprint": "9d37bcfb741b1c3678e3aa8a63c9a2aefb2e855b8253bca7d766fb17a4d5986c",
+    "k": {
+      "light": 3,
+      "deep_candidates": 30,
+      "deep": 10
+    },
+    "git_commit": "96aef62ebdfec665883bbfc124cce3f205a973dc",
+    "gpu_name": "NVIDIA A100-SXM4-40GB"
+  },
+  "cost_definition": {
+    "primary": "tokens_per_1k_and_gpu_s_per_1k",
+    "description": "No price env vars set; dollars omitted. Cost is reported as prompt+generated tokens per 1,000 questions and GPU-seconds (generation + applicable rewrite wall time) per 1,000 questions."
+  },
+  "test_questions": 110,
+  "error_rows_skipped": 1,
+  "label_counts_train": {
+    "light": 222,
+    "deep": 33,
+    "none": 62
+  },
+  "label_counts_test": {
+    "light": 76,
+    "deep": 14,
+    "none": 20
+  },
+  "deep_breakdown_train": {
+    "genuine_deep": 20,
+    "all_failed": 13
+  },
+  "all_routes_failed": {
+    "train": 13,
+    "test": 7
+  },
+  "systems": {
+    "never retrieve": {
+      "accuracy": 0.182,
+      "ci95": [
+        0.105,
+        0.315
+      ],
+      "correct": 20,
+      "n": 110,
+      "tokens_per_1k": 93690.9,
+      "prompt_tokens_per_1k": 78690.9,
+      "generated_tokens_per_1k": 15000.0,
+      "gpu_s_per_1k": 102.09,
+      "routes": {
+        "none": 110
+      },
+      "local_ms_p50": 0.0,
+      "local_ms_p95": 0.0,
+      "llm_s_p50": 0.08,
+      "llm_s_p95": 0.23,
+      "e2e_s_p50": 0.079,
+      "e2e_s_p95": 0.232
+    },
+    "always light": {
+      "accuracy": 0.764,
+      "ci95": [
+        0.643,
+        0.848
+      ],
+      "correct": 84,
+      "n": 110,
+      "tokens_per_1k": 413781.8,
+      "prompt_tokens_per_1k": 382772.7,
+      "generated_tokens_per_1k": 31009.1,
+      "gpu_s_per_1k": 203.71,
+      "routes": {
+        "light": 110
+      },
+      "local_ms_p50": 13.8,
+      "local_ms_p95": 17.0,
+      "llm_s_p50": 0.18,
+      "llm_s_p95": 0.4,
+      "e2e_s_p50": 0.192,
+      "e2e_s_p95": 0.414
+    },
+    "always deep": {
+      "accuracy": 0.827,
+      "ci95": [
+        0.712,
+        0.902
+      ],
+      "correct": 91,
+      "n": 110,
+      "tokens_per_1k": 965981.8,
+      "prompt_tokens_per_1k": 927109.1,
+      "generated_tokens_per_1k": 38872.7,
+      "gpu_s_per_1k": 279.95,
+      "routes": {
+        "deep": 110
+      },
+      "local_ms_p50": 33.1,
+      "local_ms_p95": 35.2,
+      "llm_s_p50": 0.24,
+      "llm_s_p95": 0.62,
+      "e2e_s_p50": 0.268,
+      "e2e_s_p95": 0.658
+    },
+    "router": {
+      "accuracy": 0.782,
+      "ci95": [
+        0.714,
+        0.853
+      ],
+      "correct": 86,
+      "n": 110,
+      "tokens_per_1k": 388663.6,
+      "prompt_tokens_per_1k": 355372.7,
+      "generated_tokens_per_1k": 33290.9,
+      "gpu_s_per_1k": 217.95,
+      "routes": {
+        "light": 71,
+        "none": 29,
+        "deep": 10
+      },
+      "local_ms_p50": 13.7,
+      "local_ms_p95": 33.0,
+      "llm_s_p50": 0.18,
+      "llm_s_p95": 0.51,
+      "e2e_s_p50": 0.192,
+      "e2e_s_p95": 0.526
+    },
+    "oracle": {
+      "accuracy": 0.936,
+      "ci95": [
+        0.88,
+        0.986
+      ],
+      "correct": 103,
+      "n": 110,
+      "tokens_per_1k": 436945.5,
+      "prompt_tokens_per_1k": 397736.4,
+      "generated_tokens_per_1k": 39209.1,
+      "gpu_s_per_1k": 254.26,
+      "routes": {
+        "light": 76,
+        "deep": 14,
+        "none": 20
+      },
+      "local_ms_p50": 13.8,
+      "local_ms_p95": 33.1,
+      "llm_s_p50": 0.2,
+      "llm_s_p95": 0.57,
+      "e2e_s_p50": 0.221,
+      "e2e_s_p95": 0.586
+    }
+  },
+  "router_minus_baseline": {
+    "never retrieve": {
+      "delta": 0.6,
+      "ci95": [
+        0.468,
+        0.69
+      ]
+    },
+    "always light": {
+      "delta": 0.018,
+      "ci95": [
+        -0.075,
+        0.152
+      ]
+    },
+    "always deep": {
+      "delta": -0.045,
+      "ci95": [
+        -0.137,
+        0.085
+      ]
+    }
+  },
+  "company_questions_only": {
+    "systems": {
+      "never retrieve": {
+        "accuracy": 0.062,
+        "ci95": [
+          0.02,
+          0.128
+        ],
+        "correct": 6,
+        "n": 96,
+        "tokens_per_1k": 91770.8,
+        "prompt_tokens_per_1k": 79197.9,
+        "generated_tokens_per_1k": 12572.9,
+        "gpu_s_per_1k": 88.04,
+        "routes": {
+          "none": 96
+        },
+        "local_ms_p50": 0.0,
+        "local_ms_p95": 0.0,
+        "llm_s_p50": 0.08,
+        "llm_s_p95": 0.08,
+        "e2e_s_p50": 0.078,
+        "e2e_s_p95": 0.081
+      },
+      "always light": {
+        "accuracy": 0.854,
+        "ci95": [
+          0.764,
+          0.923
+        ],
+        "correct": 82,
+        "n": 96,
+        "tokens_per_1k": 415989.6,
+        "prompt_tokens_per_1k": 382708.3,
+        "generated_tokens_per_1k": 33281.2,
+        "gpu_s_per_1k": 216.99,
+        "routes": {
+          "light": 96
+        },
+        "local_ms_p50": 13.9,
+        "local_ms_p95": 16.8,
+        "llm_s_p50": 0.18,
+        "llm_s_p95": 0.42,
+        "e2e_s_p50": 0.2,
+        "e2e_s_p95": 0.431
+      },
+      "always deep": {
+        "accuracy": 0.927,
+        "ci95": [
+          0.859,
+          0.979
+        ],
+        "correct": 89,
+        "n": 96,
+        "tokens_per_1k": 971062.5,
+        "prompt_tokens_per_1k": 928791.7,
+        "generated_tokens_per_1k": 42270.8,
+        "gpu_s_per_1k": 299.97,
+        "routes": {
+          "deep": 96
+        },
+        "local_ms_p50": 33.1,
+        "local_ms_p95": 35.3,
+        "llm_s_p50": 0.24,
+        "llm_s_p95": 0.68,
+        "e2e_s_p50": 0.276,
+        "e2e_s_p95": 0.709
+      },
+      "router": {
+        "accuracy": 0.76,
+        "ci95": [
+          0.685,
+          0.835
+        ],
+        "correct": 73,
+        "n": 96,
+        "tokens_per_1k": 421020.8,
+        "prompt_tokens_per_1k": 387437.5,
+        "generated_tokens_per_1k": 33583.3,
+        "gpu_s_per_1k": 220.69,
+        "routes": {
+          "light": 71,
+          "none": 16,
+          "deep": 9
+        },
+        "local_ms_p50": 13.8,
+        "local_ms_p95": 33.0,
+        "llm_s_p50": 0.18,
+        "llm_s_p95": 0.51,
+        "e2e_s_p50": 0.192,
+        "e2e_s_p95": 0.521
+      },
+      "oracle": {
+        "accuracy": 0.927,
+        "ci95": [
+          0.859,
+          0.979
+        ],
+        "correct": 89,
+        "n": 96,
+        "tokens_per_1k": 485083.3,
+        "prompt_tokens_per_1k": 444770.8,
+        "generated_tokens_per_1k": 40312.5,
+        "gpu_s_per_1k": 262.41,
+        "routes": {
+          "light": 76,
+          "deep": 14,
+          "none": 6
+        },
+        "local_ms_p50": 14.0,
+        "local_ms_p95": 33.1,
+        "llm_s_p50": 0.21,
+        "llm_s_p95": 0.54,
+        "e2e_s_p50": 0.232,
+        "e2e_s_p95": 0.561
+      }
+    },
+    "router_minus_baseline": {
+      "never retrieve": {
+        "delta": 0.698,
+        "ci95": [
+          0.606,
+          0.782
+        ]
+      },
+      "always light": {
+        "delta": -0.094,
+        "ci95": [
+          -0.158,
+          -0.019
+        ]
+      },
+      "always deep": {
+        "delta": -0.167,
+        "ci95": [
+          -0.226,
+          -0.1
+        ]
+      }
+    }
+  },
+  "router_accuracy": {
+    "overall": 0.757,
+    "overall_ci95": [
+      0.68,
+      0.835
+    ],
+    "light_vs_deep": 0.747,
+    "light_vs_deep_ci95": [
+      0.655,
+      0.831
+    ],
+    "majority_class": "light",
+    "majority_baseline": 0.738,
+    "majority_baseline_ci95": [
+      0.592,
+      0.824
+    ],
+    "by_type": {
+      "followup": 0.625,
+      "general": 0.929,
+      "multi": 0.8,
+      "single": 0.746,
+      "unanswerable": 0.5
+    },
+    "questions": 103,
+    "all_failed_left_out": 7
+  },
+  "threshold": 0.0,
+  "threshold_selection": {
+    "method": "group_kfold",
+    "folds": 5,
+    "always_deep_cv_accuracy": 0.814,
+    "tolerance": 0.01,
+    "cv_curve": {
+      "0.0": {
+        "accuracy": 0.811,
+        "cost": 349.4984
+      },
+      "0.4": {
+        "accuracy": 0.82,
+        "cost": 376.8675
+      },
+      "0.5": {
+        "accuracy": 0.864,
+        "cost": 562.3754
+      },
+      "0.6": {
+        "accuracy": 0.893,
+        "cost": 760.3628
+      },
+      "0.7": {
+        "accuracy": 0.896,
+        "cost": 854.7476
+      },
+      "0.8": {
+        "accuracy": 0.849,
+        "cost": 902.6088
+      },
+      "0.9": {
+        "accuracy": 0.817,
+        "cost": 927.7129
+      },
+      "1.0": {
+        "accuracy": 0.814,
+        "cost": 932.0063
+      }
+    }
+  },
+  "threshold_curve": {
+    "0.0": {
+      "accuracy": 0.782,
+      "tokens_per_1k": 388663.6,
+      "gpu_s_per_1k": 217.95
+    },
+    "0.4": {
+      "accuracy": 0.836,
+      "tokens_per_1k": 486890.9,
+      "gpu_s_per_1k": 236.28
+    },
+    "0.5": {
+      "accuracy": 0.864,
+      "tokens_per_1k": 672836.4,
+      "gpu_s_per_1k": 260.07
+    },
+    "0.6": {
+      "accuracy": 0.9,
+      "tokens_per_1k": 793900.0,
+      "gpu_s_per_1k": 270.04
+    },
+    "0.7": {
+      "accuracy": 0.918,
+      "tokens_per_1k": 882263.6,
+      "gpu_s_per_1k": 282.92
+    },
+    "0.8": {
+      "accuracy": 0.882,
+      "tokens_per_1k": 913681.8,
+      "gpu_s_per_1k": 281.7
+    },
+    "0.9": {
+      "accuracy": 0.827,
+      "tokens_per_1k": 965981.8,
+      "gpu_s_per_1k": 279.95
+    }
+  },
+  "environment": {
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "python": "3.12.3",
+    "fake_models": false,
+    "torch": "2.14.1+cu130",
+    "device": "cuda",
+    "meta": {
+      "generator_model": "Qwen/Qwen3-4B-Instruct-2507-FP8",
+      "judge_model": "openai/gpt-oss-20b",
+      "backend": {
+        "generator": {
+          "type": "openai-compatible",
+          "host": "127.0.0.1:8000"
+        },
+        "judge": {
+          "type": "openai-compatible",
+          "host": "127.0.0.1:8001"
+        }
+      },
+      "embedder": "BAAI/bge-small-en-v1.5",
+      "corpus_fingerprint": "9d37bcfb741b1c3678e3aa8a63c9a2aefb2e855b8253bca7d766fb17a4d5986c",
+      "k": {
+        "light": 3,
+        "deep_candidates": 30,
+        "deep": 10
+      },
+      "git_commit": "96aef62ebdfec665883bbfc124cce3f205a973dc",
+      "gpu_name": "NVIDIA A100-SXM4-40GB"
+    }
+  }
+}

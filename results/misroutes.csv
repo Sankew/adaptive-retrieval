@@ -1,0 +1,31 @@
+id,type,query,label,routed,routed_correct,label_correct
+p3-002,single,"If I want a week and a half off in a row, how far ahead do I have to ask?",deep,light,False,True
+p3-024,single,Which day of the year is the Founders' Day holiday?,light,none,False,True
+p3-042,single,How many in-person team weeks a year do fully remote people attend?,light,none,False,True
+p3-046,single,What is the nightly hotel limit?,light,none,False,True
+p3-048,single,"What's the hotel cap, including the big-city rate?",deep,light,False,True
+p3-051,single,Do I need a receipt for a $40 taxi?,none,light,True,True
+p3-074,single,What ratings can someone get in a review?,deep,light,False,True
+p3-092,single,What does the company give for gym memberships?,light,none,False,True
+p3-097,single,What relocation lump sum does Brackwater pay?,light,none,False,True
+p3-132,single,What's the deadline for reporting a stolen device?,deep,light,False,True
+p3-205,single,What is the Heron arm's reach?,light,none,False,True
+p3-214,single,What is the Priority plan's first-response time?,light,none,False,True
+p3-235,single,Who founded Brackwater Robotics?,deep,none,False,True
+p3-236,single,"When was Brackwater founded, and by whom?",light,deep,True,True
+p3-238,single,Who is the CFO?,light,none,False,True
+p3-247,multi,A Tern hits a rack at a customer site. What severity is that and how fast must someone respond?,light,deep,True,True
+p3-279,single,"What approvals and quotes does a $35,000 purchase need?",light,deep,True,True
+p3-280,single,"If I'm buying something for $35,000, who approves it and how many quotes do I need?",light,deep,True,True
+p3-281,multi,What does the Critical plan cost and what response does it give for SEV1?,deep,none,False,False
+p3-282,multi,Critical support: price and SEV1 response time?,deep,light,False,False
+p3-283,multi,Why is 14 September a company holiday?,deep,light,False,False
+p3-289,multi,What does a Heron arm cost and how long is its warranty?,light,deep,True,True
+p3-305,general,Who wrote 'Pride and Prejudice'?,none,deep,False,True
+p3-355,followup,What cities are considered Tier 1?,light,none,False,True
+p3-367,followup,How much does the Heron arm cost?,light,none,False,True
+p3-386,followup,How is the wellness stipend of $600 a year paid?,light,none,False,True
+p3-407,multi,Which company documents took effect on 1 March 2026?,deep,light,False,False
+p3-408,multi,Which policies took effect on 1 February 2026?,deep,light,False,False
+p3-410,unanswerable,How much does the CEO earn?,none,light,True,True
+p3-417,unanswerable,What time does the Port Callan cafeteria close?,none,light,True,True
