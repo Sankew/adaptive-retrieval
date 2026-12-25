@@ -2,11 +2,17 @@ name: Checks
 
 on:
   push:
+    branches: [main] # a branch with an open PR is checked by pull_request; without this every commit runs twice
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# A newer commit on a PR replaces the run for the older one. Runs on main always finish.
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
